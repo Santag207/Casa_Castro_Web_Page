@@ -314,6 +314,100 @@
   color: var(--muted);
 }
 
+/* Equipo: personas, alta y recordatorios */
+.equipo {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.personas {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.persona {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+.persona__datos {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.persona__datos span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.persona__datos .rol {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--tint);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.persona__datos .rol--dueno {
+  background: var(--ink);
+  color: #fff;
+}
+
+.persona__fija {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.persona__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.persona__acciones .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.persona__editar {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.persona__editar .check {
+  margin-bottom: 0.85rem;
+}
+
+.equipo__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.equipo__lista {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+
+.equipo__lista p {
+  margin-bottom: 0.5rem;
+}
+
 .editor-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));

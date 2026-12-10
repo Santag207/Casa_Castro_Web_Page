@@ -1,31 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { Plus, ScanLine, Trash2 } from "lucide-react";
-import {
-  agregarTrabajador,
-  eliminarItem,
-  equipo,
-  guardarItem,
-  itemsRevision,
-  quitarTrabajador,
-  type ItemRevision,
-  type Trabajador,
-} from "../../lib/entregas";
+import { Plus, Trash2 } from "lucide-react";
+import { eliminarItem, guardarItem, itemsRevision, type ItemRevision } from "../../lib/entregas";
+import { PersonasEquipo } from "./PersonasEquipo";
 
 export function EquipoPanel() {
-  const [personas, setPersonas] = useState<Trabajador[]>([]);
   const [items, setItems] = useState<ItemRevision[]>([]);
-  const [correo, setCorreo] = useState("");
   const [area, setArea] = useState("General");
   const [nombre, setNombre] = useState("");
   const [porBorrar, setPorBorrar] = useState("");
   const [error, setError] = useState("");
 
-  const cargar = useCallback(async () => {
-    const [e, i] = await Promise.all([equipo(), itemsRevision(true)]);
-    setPersonas(e);
-    setItems(i);
-  }, []);
+  const cargar = useCallback(async () => setItems(await itemsRevision(true)), []);
 
   useEffect(() => {
     cargar().catch((e: Error) => setError(e.message));
@@ -42,15 +27,6 @@ export function EquipoPanel() {
     }
   };
 
-  const agregar = (e: FormEvent) => {
-    e.preventDefault();
-    if (!correo.trim()) return;
-    void intentar(async () => {
-      await agregarTrabajador(correo.trim());
-      setCorreo("");
-    });
-  };
-
   const agregarPunto = (e: FormEvent) => {
     e.preventDefault();
     if (!nombre.trim() || !area.trim()) return;
@@ -62,46 +38,12 @@ export function EquipoPanel() {
 
   return (
     <div className="split">
-      <section className="panel">
-        <h2>Quién entrega la casa</h2>
-        <p className="hint">
-          Solo pueden ver reservas y hacer check-in y check-out. No ven precios, pagos ni este panel.
-        </p>
-        <Link to="/entrega" className="btn btn--primary btn--full">
-          <ScanLine size={18} /> Abrir la entrega de la casa
-        </Link>
-        <form onSubmit={agregar} className="block">
-          <div className="field">
-            <label htmlFor="t-correo">Correo del trabajador</label>
-            <input id="t-correo" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
-            <span className="hint">La cuenta debe existir: créala en Supabase, en Authentication → Add user.</span>
-          </div>
-          <button type="submit" className="btn btn--line btn--sm">
-            <Plus size={16} /> Agregar al equipo
-          </button>
-        </form>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <ul className="agenda block">
-          {personas.map((p) => (
-            <li key={p.user_id} className="agenda__item">
-              <div>{p.correo}</div>
-              {porBorrar === p.user_id ? (
-                <button type="button" className="btn btn--danger btn--sm" onClick={() => void intentar(() => quitarTrabajador(p.user_id))}>
-                  Quitar
-                </button>
-              ) : (
-                <button type="button" className="icon-btn icon-btn--sm" aria-label={`Quitar a ${p.correo}`} onClick={() => setPorBorrar(p.user_id)}>
-                  <Trash2 size={15} />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PersonasEquipo />
 
       <section>
         <h2>Lista de revisión</h2>
         <p className="hint">Lo que se revisa al entregar y al recibir la casa.</p>
+        {error && <p className="form-error" role="alert">{error}</p>}
         <form onSubmit={agregarPunto} className="panel">
           <div className="form-row">
             <div className="field">

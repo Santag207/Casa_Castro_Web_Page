@@ -191,12 +191,12 @@ export async function guardarAjustes(ajustes: Ajustes) {
   if (error) throw mensajeError(error);
 }
 
-export type DatosPago = { instrucciones: string; correo_avisos: string };
+export type DatosPago = { instrucciones: string; correo_avisos: string; telefono_avisos: string };
 
 export async function leerDatosPago(): Promise<DatosPago> {
   const { data, error } = await db()
     .from("datos_pago")
-    .select("instrucciones, correo_avisos")
+    .select("instrucciones, correo_avisos, telefono_avisos")
     .eq("id", 1)
     .single();
   if (error) throw mensajeError(error);

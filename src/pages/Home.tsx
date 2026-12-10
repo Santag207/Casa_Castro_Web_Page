@@ -264,14 +264,18 @@ export function Home() {
               Abrir en Google Maps
             </a>
           </Reveal>
-          <Reveal delay={90} className="location__map">
+          {/* Sin animación: dentro de un contenedor con transform u opacidad,
+              varios celulares dibujan el mapa en miniatura en una esquina. */}
+          <div className="location__map">
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3771.125827478176!2d-74.69534238077324!3d4.171814663385928!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3ed951f5b6116d%3A0xbab3cc95e9522856!2sCONDOMINIO%20COLINAS%20DE%20MARANTA%20MELGAR!5e0!3m2!1ses-419!2sco!4v1779072983707!5m2!1ses-419!2sco"
+              width="600"
+              height="360"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               title="Mapa de la ubicación de Casa Castro Carrero"
             />
-          </Reveal>
+          </div>
         </div>
       </section>
 

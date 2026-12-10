@@ -33,10 +33,30 @@ al correo con el que entras al panel (puedes poner otro en **Precios y pagos**).
 3. **Check-in:** personas, saldo, depósito, lista de revisión y fotos (opcionales).
 4. **Check-out:** lista de revisión, fotos obligatorias, descuento por daños y depósito.
 
-Para un trabajador: crea su cuenta en Supabase (Authentication → Add user) y agrégalo en el
-panel, en **Entrega y equipo**. No ve precios, pagos ni el panel. Ahí mismo editas la lista de revisión.
-
 La cámara solo funciona en la página publicada (`https`) o en `localhost`.
+
+## El equipo (`/admin` → Entrega y equipo)
+
+Se crean ahí mismo, con correo y contraseña, y pueden entrar de una.
+
+| Rol | Entra a | Puede | Quién lo crea o elimina |
+|---|---|---|---|
+| **Dueño** | todo | todo | es uno solo y **no se puede eliminar** |
+| **Administrador** | `/admin` y `/entrega` | todo el panel y manejar trabajadores | solo el dueño |
+| **Trabajador** | `/entrega` | ver reservas, check-in y check-out | dueño o administrador |
+
+Ahí mismo se edita la lista de revisión.
+
+## Recordatorios
+
+Cada mañana a las 7 se avisa de llegadas y salidas al dueño, administradores y trabajadores
+(a dueño y administradores, además, de los pagos por revisar). Solo se envía si hay algo.
+
+- **Correo:** funciona al activar Gmail (arriba).
+- **WhatsApp a mano:** en el panel, "Enviarle las fechas" abre WhatsApp con el mensaje listo.
+- **WhatsApp automático:** requiere una cuenta de WhatsApp Business en Meta (Cloud API) con una
+  plantilla aprobada de una variable. En **Edge Functions → Secrets** agrega `WHATSAPP_TOKEN`,
+  `WHATSAPP_PHONE_ID` y, si la plantilla no se llama `recordatorio_casa`, `WHATSAPP_PLANTILLA`.
 
 ## Publicar la página
 
@@ -70,10 +90,11 @@ código auténtico, identidad, pago y fechas.
 
 ## Base de datos
 
-Las migraciones de `supabase/migrations` se aplican en orden. La función de correo está en
-`supabase/functions/correo-reserva`.
+Las migraciones de `supabase/migrations` se aplican en orden. Las funciones del servidor están en
+`supabase/functions`: `correo-reserva`, `equipo` y `recordatorios` (las tres se publican sin
+"Verify JWT", porque cada una comprueba por su cuenta quién llama).
 
-Para dar permiso de propietario a otra cuenta (créala antes en Authentication → Users):
+Solo en una instalación nueva: crea tu cuenta en Authentication → Users y hazla dueña con:
 
 ```sql
 insert into public.admins (user_id)

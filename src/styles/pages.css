@@ -808,15 +808,17 @@
 
 .location__map {
   height: 360px;
-  overflow: hidden;
   border-radius: var(--r-lg);
   box-shadow: var(--shadow);
 }
 
+/* El redondeado va en el propio mapa, no recortando desde el contenedor. */
 .location__map iframe {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
+  border-radius: inherit;
 }
 
 /* Llamado final */

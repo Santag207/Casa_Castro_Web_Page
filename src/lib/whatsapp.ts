@@ -10,6 +10,12 @@ const SECCIONES: Record<string, string> = {
   "seccion-2": "Sección 2 — Anexo privado",
 };
 
+/** Deja solo números. A un celular colombiano sin indicativo le pone el 57. */
+export function normalizarTelefono(texto: string): string {
+  const digitos = texto.replace(/\D/g, "");
+  return digitos.length === 10 && digitos.startsWith("3") ? `57${digitos}` : digitos;
+}
+
 export function enlaceWhatsApp(telefono: string, mensaje: string): string {
   return `https://wa.me/${telefono.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje)}`;
 }

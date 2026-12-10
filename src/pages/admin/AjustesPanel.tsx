@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useCatalogo } from "../../context/CatalogContext";
 import { guardarAjustes, guardarDatosPago, leerDatosPago } from "../../lib/api";
+import { normalizarTelefono } from "../../lib/whatsapp";
 import type { Ajustes } from "../../lib/types";
 
 type CampoNumero = Exclude<keyof Ajustes, "telefono_whatsapp" | "url_sitio">;
@@ -38,6 +39,7 @@ export function AjustesPanel() {
   const [form, setForm] = useState<Ajustes>(ajustes);
   const [pago, setPago] = useState("");
   const [avisos, setAvisos] = useState("");
+  const [miWhatsApp, setMiWhatsApp] = useState("");
   const [pagoCargado, setPagoCargado] = useState(false);
   const [estado, setEstado] = useState<"" | "guardando" | "guardado">("");
   const [error, setError] = useState("");
@@ -49,6 +51,7 @@ export function AjustesPanel() {
       .then((d) => {
         setPago(d.instrucciones);
         setAvisos(d.correo_avisos);
+        setMiWhatsApp(d.telefono_avisos);
         setPagoCargado(true);
       })
       .catch((e: Error) => setError(e.message));
@@ -61,7 +64,11 @@ export function AjustesPanel() {
     try {
       await guardarAjustes({ ...form, url_sitio: form.url_sitio.trim().replace(/\/+$/, "") });
       // No pisar las instrucciones si no alcanzaron a cargar.
-      if (pagoCargado) await guardarDatosPago({ instrucciones: pago, correo_avisos: avisos.trim() });
+      if (pagoCargado) {
+        const telefono_avisos = normalizarTelefono(miWhatsApp);
+        await guardarDatosPago({ instrucciones: pago, correo_avisos: avisos.trim(), telefono_avisos });
+        setMiWhatsApp(telefono_avisos);
+      }
       await recargar();
       setEstado("guardado");
     } catch (err) {
@@ -107,6 +114,21 @@ export function AjustesPanel() {
             }}
           />
           <span className="hint">Si lo dejas vacío, llega al correo con el que entras a este panel.</span>
+        </div>
+        <div className="field">
+          <label htmlFor="mi-wa">Tu WhatsApp para recordatorios</label>
+          <input
+            id="mi-wa"
+            inputMode="tel"
+            placeholder="300 123 4567"
+            disabled={!pagoCargado}
+            value={miWhatsApp}
+            onChange={(e) => {
+              setMiWhatsApp(e.target.value);
+              setEstado("");
+            }}
+          />
+          <span className="hint">Es privado: no se muestra en la página.</span>
         </div>
         <div className="field">
           <label htmlFor="wa">WhatsApp que recibe los mensajes (con indicativo del país)</label>

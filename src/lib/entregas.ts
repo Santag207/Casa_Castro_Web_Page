@@ -71,7 +71,16 @@ export type DatosEntrega = {
   deposito_devuelto: boolean;
 };
 
-export type Trabajador = { user_id: string; correo: string };
+export type Rol = "dueno" | "administrador" | "trabajador";
+
+export type Persona = {
+  user_id: string;
+  correo: string;
+  nombre: string;
+  telefono: string;
+  avisos: boolean;
+  rol: Rol;
+};
 
 function db() {
   if (!supabase) throw new Error("La base de datos aún no está conectada.");
@@ -138,20 +147,60 @@ export async function registrarEntrega(id: string, tipo: TipoEntrega, datos: Dat
 
 // ---------- Solo el propietario ----------------------------------------
 
-export async function equipo(): Promise<Trabajador[]> {
+export async function equipo(): Promise<Persona[]> {
   const { data, error } = await db().rpc("equipo");
   if (error) throw fallo(error);
-  return data as Trabajador[];
+  return data as Persona[];
 }
 
-export async function agregarTrabajador(correo: string) {
-  const { error } = await db().rpc("agregar_trabajador", { p_correo: correo });
+export async function soyDueno(): Promise<boolean> {
+  const { data, error } = await db().rpc("es_dueno");
+  if (error) throw fallo(error);
+  return data === true;
+}
+
+/** Crear y borrar cuentas pasa por el servidor, que comprueba que eres tú. */
+async function pedirAlEquipo(body: Record<string, string>) {
+  const { error } = await db().functions.invoke("equipo", { body });
+  if (!error) return;
+  let mensaje = "";
+  try {
+    mensaje = (await (error.context as Response).json()).error ?? "";
+  } catch {
+    console.error(error);
+  }
+  throw new Error(mensaje || "No se pudo completar. Revisa tu conexión e intenta de nuevo.");
+}
+
+export const crearPersona = (datos: {
+  nombre: string;
+  correo: string;
+  clave: string;
+  telefono: string;
+  rol: Exclude<Rol, "dueno">;
+}) => pedirAlEquipo({ accion: "crear", ...datos });
+
+export const cambiarClave = (id: string, clave: string) =>
+  pedirAlEquipo({ accion: "clave", user_id: id, clave });
+
+export const eliminarPersona = (id: string) => pedirAlEquipo({ accion: "eliminar", user_id: id });
+
+export async function editarPersona(t: Persona) {
+  const { error } = await db().rpc("editar_trabajador", {
+    p_user: t.user_id,
+    p_nombre: t.nombre,
+    p_telefono: t.telefono,
+    p_avisos: t.avisos,
+  });
   if (error) throw fallo(error);
 }
 
-export async function quitarTrabajador(id: string) {
-  const { error } = await db().rpc("quitar_trabajador", { p_user: id });
-  if (error) throw fallo(error);
+export type EstadoEnvio = "enviado" | "nada" | "sin_configurar" | "sin_destino" | "error";
+
+export async function enviarRecordatorio(): Promise<{ correo: EstadoEnvio; whatsapp: EstadoEnvio }> {
+  const { data, error } = await db().functions.invoke("recordatorios", { body: {} });
+  if (error || !data?.ok) throw new Error("No se pudo enviar el recordatorio. Intenta de nuevo.");
+  return data;
 }
 
 export async function guardarItem(item: Partial<ItemRevision> & { area: string; nombre: string }) {
