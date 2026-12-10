@@ -10,19 +10,14 @@ export const SITE = {
   maxGuests: 17,
   rooms: 4,
   beds: 15,
-  baseGuests: 12,
-  basePrice: 800000,
-  extraPersonPrice: 40000,
-  cleaningFee: 70000,
 } as const;
 
 export const NAV_LINKS = [
-  { to: "/", label: "Inicio" },
   { to: "/habitaciones", label: "Habitaciones" },
   { to: "/amenidades", label: "Amenidades" },
   { to: "/recorrido", label: "Recorrido" },
   { to: "/galeria", label: "Galería" },
-  { to: "/tienda", label: "Tienda" },
+  { to: "/tienda", label: "Extras" },
   { to: "/contacto", label: "Contacto" },
 ] as const;
 
@@ -30,9 +25,11 @@ export const FOOTER_LINKS = [
   { to: "/habitaciones", label: "Habitaciones" },
   { to: "/amenidades", label: "Amenidades" },
   { to: "/recorrido", label: "Recorrido virtual" },
-  { to: "/tienda", label: "Tienda de extras" },
   { to: "/galeria", label: "Galería" },
+  { to: "/tienda", label: "Extras" },
   { to: "/reservar", label: "Reservar" },
+  { to: "/mi-reserva", label: "Consultar mi reserva" },
+  { to: "/verificar", label: "Verificar un código" },
 ] as const;
 
 export type AmenityCategory = "exterior" | "interior" | "confort";
@@ -42,15 +39,6 @@ export const AMENITY_CATEGORIES: { id: AmenityCategory; label: string }[] = [
   { id: "interior", label: "Interior" },
   { id: "confort", label: "Confort" },
 ];
-
-export const AMENITIES_HOME = [
-  { icon: "pool", title: "Piscina Privada" },
-  { icon: "bbq", title: "Zona BBQ" },
-  { icon: "ac", title: "Aire Acondicionado" },
-  { icon: "wifi", title: "WiFi" },
-  { icon: "parking", title: "Parqueadero privado" },
-  { icon: "kitchen", title: "Cocina Equipada" },
-] as const;
 
 export const AMENITIES_FULL = [
   {
@@ -64,7 +52,7 @@ export const AMENITIES_FULL = [
   {
     icon: "bbq",
     title: "Zona BBQ",
-    desc: "Asador que utiliza la mesa del comedor para mayor comodidad.",
+    desc: "Asador de ladrillo junto a la piscina y mesas al aire libre.",
     category: "exterior" as const,
     featured: true,
     image: IMAGES.amenities.bbq,
@@ -179,12 +167,8 @@ export const ROOMS = [
   },
 ] as const;
 
-export const GALLERY = IMAGES.gallery;
-
-export const HERO_IMAGE = IMAGES.home.hero;
-
 export const SECTION_OPTIONS = [
   { value: "casa-completa", label: "Casa completa" },
-  { value: "seccion-1", label: "Sección 1" },
-  { value: "seccion-2", label: "Sección 2" },
+  { value: "seccion-1", label: "Sección 1 · Casa principal" },
+  { value: "seccion-2", label: "Sección 2 · Anexo" },
 ] as const;

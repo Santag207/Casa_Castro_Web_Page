@@ -1,22 +1,18 @@
 import { MessageCircle } from "lucide-react";
-import { motion } from "framer-motion";
-import { openWhatsAppInquiry } from "../lib/whatsapp";
+import { useCatalogo } from "../context/CatalogContext";
+import { enlaceWhatsApp, SALUDO } from "../lib/whatsapp";
 
 export function WhatsAppFloat() {
+  const { ajustes } = useCatalogo();
   return (
-    <motion.button
-      type="button"
+    <a
       className="whatsapp-float"
-      onClick={() => openWhatsAppInquiry()}
-      aria-label="Contactar por WhatsApp"
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay: 1.2, type: "spring", stiffness: 260, damping: 20 }}
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.95 }}
+      href={enlaceWhatsApp(ajustes.telefono_whatsapp, SALUDO)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Escribir por WhatsApp"
     >
-      <MessageCircle size={26} fill="currentColor" strokeWidth={0} />
-      <span className="whatsapp-float__pulse" aria-hidden />
-    </motion.button>
+      <MessageCircle size={26} />
+    </a>
   );
 }

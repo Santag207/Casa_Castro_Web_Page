@@ -84,16 +84,10 @@ export const TOUR_SCENES: TourScene[] = [
     id: "jardin",
     name: "Zonas Verdes",
     description: "Espacios naturales para relajarse.",
-    image: IMAGES.gallery[6].src,
+    image: "/images/gallery/7-jardin.jpg",
     hotspots: [
       { id: "j-bbq", label: "Volver a BBQ", targetSceneId: "bbq", x: 20, y: 50 },
       { id: "j-entrada", label: "Regresar a entrada", targetSceneId: "entrada", x: 50, y: 80 },
     ],
   },
 ];
-
-export const TOUR_VIDEO_URL = IMAGES.video.tourUrl;
-
-export const TOUR_VIDEO_FALLBACK = IMAGES.video.tourUrlFallback;
-
-export const TOUR_VIDEO_POSTER = IMAGES.video.tourPoster;

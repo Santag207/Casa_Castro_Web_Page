@@ -1,159 +1,95 @@
-import { Menu, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { NAV_LINKS, SITE } from "../data/site";
 import { useCart } from "../context/CartContext";
+import { Logo } from "./Logo";
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const location = useLocation();
+  const { pathname } = useLocation();
   const { itemCount, openCart } = useCart();
 
-  useEffect(() => {
-    setOpen(false);
-  }, [location.pathname]);
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header className={`header ${scrolled ? "header--scrolled" : ""}`}>
-      <motion.div
-        className="header__inner container"
-        initial={false}
-        animate={{ paddingBlock: scrolled ? "0.75rem" : "1.25rem" }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <a
-          href="/"
-          className="header__brand"
-          onClick={(e) => {
-            e.preventDefault();
-            window.location.href = "/";
-          }}
-        >
-          <span className="header__name">{SITE.name}</span>
-          <span className="header__tag">{SITE.tagline}</span>
-        </a>
+    <header className={`header${scrolled || open ? " header--solid" : ""}`}>
+      <div className="header__inner container">
+        <Link to="/" className="header__brand" aria-label={`${SITE.name}, ir al inicio`}>
+          <Logo />
+          <span>
+            <span className="header__name">Casa Castro</span>
+            <span className="header__tag">Carrero · Melgar</span>
+          </span>
+        </Link>
 
         <nav className="header__nav" aria-label="Principal">
-          {NAV_LINKS.map((link) =>
-            link.to === "/" ? (
-              <a
-                key={link.to}
-                href="/"
-                className="header__link"
-                onClick={e => {
-                  e.preventDefault();
-                  window.location.href = "/";
-                }}
-              >
-                {link.label}
-              </a>
-            ) : (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={false}
-                className={({ isActive }) =>
-                  `header__link${isActive ? " header__link--active" : ""}`
-                }
-              >
-                {link.label}
-              </NavLink>
-            )
-          )}
+          {NAV_LINKS.map((link) => (
+            <NavLink key={link.to} to={link.to} className="header__link">
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-activo"
+                      className="header__pill"
+                      transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}
+                    />
+                  )}
+                  <span>{link.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="header__actions">
           <button
             type="button"
-            className="header__cart-btn"
+            className="icon-btn header__cart"
             onClick={openCart}
-            aria-label={`Carrito, ${itemCount} artículos`}
+            aria-label={`Extras elegidos: ${itemCount}`}
           >
-            <ShoppingBag size={20} strokeWidth={1.5} />
-            <AnimatePresence>
-              {itemCount > 0 && (
-                <motion.span
-                  className="header__cart-badge"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  key={itemCount}
-                >
-                  {itemCount > 9 ? "9+" : itemCount}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <ShoppingBag size={19} />
+            {itemCount > 0 && (
+              <span key={itemCount} className="header__badge">
+                {itemCount > 9 ? "9+" : itemCount}
+              </span>
+            )}
           </button>
-
-          <Link to="/reservar" className="btn btn--primary header__cta">
+          <Link to="/reservar" className="btn btn--sun btn--sm header__cta">
             Reservar
           </Link>
-        </div>
-
-        <button
-          type="button"
-          className="header__menu-btn"
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </motion.div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            className="header__mobile"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Menú móvil"
+          <button
+            type="button"
+            className="icon-btn header__menu-btn"
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
           >
-            {NAV_LINKS.map((link, i) => (
-              <motion.div
-                key={link.to}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.04 }}
-              >
-                <NavLink
-                  to={link.to}
-                  end={link.to === "/"}
-                  className={({ isActive }) =>
-                    `header__mobile-link${isActive ? " header__link--active" : ""}`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              </motion.div>
-            ))}
-            <button
-              type="button"
-              className="header__mobile-cart"
-              onClick={() => {
-                openCart();
-                setOpen(false);
-              }}
-            >
-              <ShoppingBag size={18} />
-              Carrito ({itemCount})
-            </button>
-            <Link to="/reservar" className="btn btn--primary header__mobile-cta">
-              Reservar
-            </Link>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </div>
+
+      <nav className={`header__mobile${open ? " header__mobile--open" : ""}`} aria-label="Menú móvil">
+        {[...NAV_LINKS, { to: "/mi-reserva", label: "Mi reserva" }, { to: "/verificar", label: "Verificar reserva" }].map((link) => (
+          <NavLink key={link.to} to={link.to} className="header__mobile-link" tabIndex={open ? 0 : -1}>
+            {link.label}
+          </NavLink>
+        ))}
+        <Link to="/reservar" className="btn btn--sun btn--full" tabIndex={open ? 0 : -1}>
+          Reservar estadía
+        </Link>
+      </nav>
     </header>
   );
 }

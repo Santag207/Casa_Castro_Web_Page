@@ -19,8 +19,8 @@ const lodgingSchema = {
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: 4.205,
-    longitude: -74.639,
+    latitude: 4.1718,
+    longitude: -74.6953,
   },
   amenityFeature: [
     { "@type": "LocationFeatureSpecification", name: "Piscina privada", value: true },

@@ -1,165 +1,101 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import {
-  Minus,
-  Plus,
-  ShoppingBag,
-  Trash2,
-  MessageCircle,
-  ArrowRight,
-} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
-import { buildCartMessage, openWhatsApp } from "../lib/whatsapp";
+import { useCatalogo } from "../context/CatalogContext";
+import { useOverlay } from "../hooks/useOverlay";
+import { formatCOP } from "../lib/pricing";
+import { mensajeExtras, openWhatsApp } from "../lib/whatsapp";
+
+const DRAWER = [0.32, 0.72, 0, 1] as const;
 
 export function CartDrawer() {
-  const {
-    isOpen,
-    closeCart,
-    lines,
-    itemCount,
-    subtotal,
-    formatCOP,
-    setQuantity,
-    removeItem,
-    clearCart,
-  } = useCart();
+  const { isOpen, closeCart, lines, subtotal, setQuantity, clearCart } = useCart();
+  const { ajustes } = useCatalogo();
+  const cerrar = useRef<HTMLButtonElement>(null);
+  useOverlay(isOpen, closeCart);
 
-  const handleWhatsApp = () => {
-    if (lines.length === 0) return;
-    openWhatsApp(buildCartMessage(lines));
-    closeCart();
-  };
+  useEffect(() => {
+    if (isOpen) cerrar.current?.focus();
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          <motion.button
-            type="button"
-            className="cart-overlay"
-            aria-label="Cerrar carrito"
+          <motion.div
+            key="fondo"
+            className="drawer-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             onClick={closeCart}
           />
           <motion.aside
-            className="cart-drawer"
+            key="panel"
+            className="drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Carrito de extras"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Extras de tu estadía"
+            initial={{ transform: "translateX(100%)" }}
+            animate={{ transform: "translateX(0%)" }}
+            exit={{ transform: "translateX(100%)", transition: { duration: 0.24, ease: DRAWER } }}
+            transition={{ duration: 0.38, ease: DRAWER }}
           >
-            <header className="cart-drawer__head">
-              <div>
-                <ShoppingBag size={20} />
-                <h2>Tu carrito</h2>
-                <span>{itemCount} artículo{itemCount !== 1 ? "s" : ""}</span>
-              </div>
-              <button type="button" onClick={closeCart} aria-label="Cerrar">
-                ×
+            <header className="drawer__head">
+              <h2>Tus extras</h2>
+              <button ref={cerrar} type="button" className="icon-btn" onClick={closeCart} aria-label="Cerrar">
+                <X size={18} />
               </button>
             </header>
 
-            <div className="cart-drawer__body">
+            <div className="drawer__body">
               {lines.length === 0 ? (
-                <div className="cart-drawer__empty">
-                  <ShoppingBag size={40} strokeWidth={1} />
+                <div className="empty">
+                  <ShoppingBag size={36} strokeWidth={1.2} />
                   <p>Aún no has agregado extras.</p>
                   <Link to="/tienda" className="btn btn--primary" onClick={closeCart}>
-                    Ver tienda
+                    Ver extras
                   </Link>
                 </div>
               ) : (
-                <ul className="cart-drawer__list">
-                  {lines.map((line) => (
-                    <motion.li
-                      key={line.productId}
-                      className="cart-line"
-                      layout
-                      initial={{ opacity: 0, x: 12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -12 }}
-                    >
-                      <img src={line.product.image} alt="" />
+                <ul className="cart-list">
+                  {lines.map((l) => (
+                    <li key={l.productId} className="cart-line">
+                      {l.product.imagen && <img src={l.product.imagen} alt="" />}
                       <div className="cart-line__info">
-                        <strong>{line.product.name}</strong>
-                        <span>{formatCOP(line.product.price)} / {line.product.unit}</span>
-                        <div className="cart-line__qty">
-                          <button
-                            type="button"
-                            aria-label="Menos"
-                            onClick={() =>
-                              setQuantity(line.productId, line.quantity - 1)
-                            }
-                          >
-                            <Minus size={14} />
-                          </button>
-                          <span>{line.quantity}</span>
-                          <button
-                            type="button"
-                            aria-label="Más"
-                            onClick={() =>
-                              setQuantity(line.productId, line.quantity + 1)
-                            }
-                          >
-                            <Plus size={14} />
-                          </button>
-                        </div>
+                        <strong>{l.product.nombre}</strong>
+                        <span>{formatCOP(l.product.precio * l.quantity)}</span>
                       </div>
-                      <div className="cart-line__end">
-                        <span className="cart-line__total">
-                          {formatCOP(line.product.price * line.quantity)}
-                        </span>
-                        <button
-                          type="button"
-                          className="cart-line__remove"
-                          aria-label="Eliminar"
-                          onClick={() => removeItem(line.productId)}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </motion.li>
+                      <button type="button" className="icon-btn icon-btn--sm" aria-label={`Quitar ${l.product.nombre}`} onClick={() => setQuantity(l.productId, 0)}>
+                        <Trash2 size={15} />
+                      </button>
+                    </li>
                   ))}
                 </ul>
               )}
             </div>
 
             {lines.length > 0 && (
-              <footer className="cart-drawer__foot">
-                <div className="cart-drawer__subtotal">
-                  <span>Subtotal referencia</span>
+              <footer className="drawer__foot">
+                <div className="drawer__total">
+                  <span>Total extras</span>
                   <strong>{formatCOP(subtotal)}</strong>
                 </div>
-                <p className="cart-drawer__note">
-                  Precio final confirmado por WhatsApp según disponibilidad.
-                </p>
-                <button
-                  type="button"
-                  className="btn btn--whatsapp btn--full"
-                  onClick={handleWhatsApp}
-                >
-                  <MessageCircle size={18} />
-                  Pedir por WhatsApp
-                </button>
-                <Link
-                  to="/reservar"
-                  className="btn btn--outline-dark btn--full"
-                  onClick={closeCart}
-                >
-                  Ir a reservar estadía <ArrowRight size={16} />
+                <Link to="/reservar" className="btn btn--sun btn--full" onClick={closeCart}>
+                  Sumarlos a mi reserva <ArrowRight size={16} />
                 </Link>
                 <button
                   type="button"
-                  className="cart-drawer__clear"
-                  onClick={clearCart}
+                  className="btn btn--line btn--full"
+                  onClick={() => openWhatsApp(ajustes.telefono_whatsapp, mensajeExtras(lines))}
                 >
-                  Vaciar carrito
+                  <MessageCircle size={16} /> Preguntar por WhatsApp
+                </button>
+                <button type="button" className="link-quiet" onClick={clearCart}>
+                  Quitar todo
                 </button>
               </footer>
             )}

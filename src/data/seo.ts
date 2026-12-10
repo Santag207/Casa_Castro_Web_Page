@@ -60,10 +60,23 @@ export const SEO_ROUTES: Record<string, SEOConfig> = {
     keywords: `${BASE_KEYWORDS}, contacto casa vacacional Melgar`,
     path: "/contacto",
   },
+  "/mi-reserva": {
+    title: `Consultar mi reserva | ${SITE.name}`,
+    description:
+      "Revisa el estado de tu apartado con el código de reserva y envía tu comprobante de pago.",
+    keywords: BASE_KEYWORDS,
+    path: "/mi-reserva",
+  },
+  "/verificar": {
+    title: `Verificar reserva | ${SITE.name}`,
+    description: "Comprueba que una reserva de Casa Castro Carrero es auténtica.",
+    keywords: BASE_KEYWORDS,
+    path: "/verificar",
+  },
   "/reservar": {
     title: `Reservar estadía en Melgar — Formulario directo | ${SITE.name}`,
     description:
-      "Reserva tu fecha en Casa Castro Carrero. Envía tu solicitud por WhatsApp con fechas, huéspedes y extras. Confirmación rápida.",
+      "Mira las fechas libres, calcula el precio al instante y aparta la casa en Melgar con un anticipo.",
     keywords: `${BASE_KEYWORDS}, reservar casa Melgar, booking Tolima`,
     path: "/reservar",
   },
