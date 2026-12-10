@@ -1,426 +1,367 @@
-import { useMemo, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { MessageCircle, Phone, ShoppingBag, Sparkles } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
 import { PageHero } from "../components/PageHero";
-import { FadeIn } from "../components/FadeIn";
+import { Calendar } from "../components/Calendar";
+import { Counter } from "../components/Counter";
+import { NotaAseo } from "../components/NotaAseo";
+import { ReservaEstado } from "../components/ReservaEstado";
 import { useCart } from "../context/CartContext";
-import { SITE, SECTION_OPTIONS } from "../data/site";
-import {
-  reservationSchema,
-  type ReservationInput,
-} from "../lib/reservationSchema";
-import { buildReservationMessage, openWhatsApp } from "../lib/whatsapp";
+import { useCatalogo } from "../context/CatalogContext";
+import { useDisponibilidad } from "../hooks/useDisponibilidad";
+import { SECTION_OPTIONS } from "../data/site";
+import { crearReserva, enviarCorreo } from "../lib/api";
+import { fechaCorta, fromISO, hoyISO, noches, rangoLibre, toISO } from "../lib/dates";
+import { cotizar, formatCOP } from "../lib/pricing";
+import { recordarReserva } from "../lib/recordar";
+import { contactoSchema, type Contacto } from "../lib/reservationSchema";
+import { hayBackend } from "../lib/supabase";
+import { mensajeSolicitud, openWhatsApp } from "../lib/whatsapp";
+import type { NuevaReserva, ReservaPublica, Seccion } from "../lib/types";
 
-const defaultValues: ReservationInput = {
-  nombre: "",
-  telefono: "",
-  email: "",
-  checkIn: "",
-  checkOut: "",
-  adultos: 2,
-  ninos: 0,
-  ninosBajo8: 0,
-  seccion: "casa-completa",
-  mensaje: "",
-};
+const PASOS = ["Fechas", "Huéspedes", "Tus datos"];
 
-function nightsBetween(checkIn: string, checkOut: string): number | null {
-  if (!checkIn || !checkOut || checkOut <= checkIn) return null;
-  const start = new Date(checkIn + "T12:00:00");
-  const end = new Date(checkOut + "T12:00:00");
-  return Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-}
-
-function formatSummaryDate(iso: string): string {
-  if (!iso) return "—";
-  return new Date(iso + "T12:00:00").toLocaleDateString("es-CO", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+function fechaDeURL(valor: string | null): string {
+  if (!valor || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return "";
+  // Descarta fechas que no existen, como un 31 de febrero.
+  return toISO(fromISO(valor)) === valor && valor >= hoyISO() ? valor : "";
 }
 
 export function Reservar() {
-  const { lines, formatCOP, subtotal: cartSubtotal } = useCart();
-  const [form, setForm] = useState<ReservationInput>(defaultValues);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
+  const [params] = useSearchParams();
+  const { ajustes, extras } = useCatalogo();
+  const { elegidos, quantityOf, setQuantity, clearCart } = useCart();
+  const { ocupados, error: sinCalendario, recargar } = useDisponibilidad();
 
-  const nights = useMemo(
-    () => nightsBetween(form.checkIn, form.checkOut),
-    [form.checkIn, form.checkOut]
-  );
+  const [entrada, setEntrada] = useState(() => fechaDeURL(params.get("entrada")));
+  const [salida, setSalida] = useState(() => fechaDeURL(params.get("salida")));
+  const [adultos, setAdultos] = useState(() => {
+    const p = Number(params.get("personas"));
+    return p >= 1 && p <= 17 ? Math.floor(p) : 8;
+  });
+  const [ninos, setNinos] = useState(0);
+  const [menores, setMenores] = useState(0);
+  const [seccion, setSeccion] = useState<Seccion>("casa-completa");
+  const [contacto, setContacto] = useState<Contacto>({ nombre: "", telefono: "", email: "", mensaje: "" });
+  const [errores, setErrores] = useState<Partial<Record<keyof Contacto, string>>>({});
+  const [paso, setPaso] = useState(0);
+  const [enviando, setEnviando] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState("");
+  const [reserva, setReserva] = useState<ReservaPublica | null>(null);
+  const [correoEnviado, setCorreoEnviado] = useState("");
 
-  const payingGuests = Number(form.adultos) + Number(form.ninos);
-  const totalGuests = payingGuests + Number(form.ninosBajo8);
-  const extraGuestsCount = Math.max(0, payingGuests - SITE.baseGuests);
+  const n = noches(entrada, salida);
+  const total = adultos + ninos + menores;
+  const libre = !n || rangoLibre(entrada, salida, ocupados);
+  const cotizacion = n && libre ? cotizar(ajustes, n, adultos, ninos, menores, elegidos) : null;
 
-  const pricing = useMemo(() => {
-    if (!nights || nights <= 0) return null;
+  // Si las fechas que venían elegidas ya están ocupadas, se borran.
+  useEffect(() => {
+    if (!libre) {
+      setEntrada("");
+      setSalida("");
+      setPaso(0);
+    }
+  }, [libre]);
 
-    const baseTotal = nights * SITE.basePrice;
-    const extraTotal = extraGuestsCount * SITE.extraPersonPrice * nights;
-
-    // Dynamic cleaning fee: 70k for up to 13, 90k for more than 13.
-    const cleaningFee = totalGuests > 13 ? 90000 : 70000;
-    const deposit = 200000;
-
-    const reservationSubtotal = baseTotal + extraTotal + cleaningFee;
-
-    return {
-      baseTotal,
-      extraTotal,
-      cleaningFee,
-      deposit,
-      reservationSubtotal,
-      grandTotal: reservationSubtotal + cartSubtotal,
-    };
-  }, [nights, extraGuestsCount, totalGuests, cartSubtotal]);
-
-  const sectionLabel =
-    SECTION_OPTIONS.find((s) => s.value === form.seccion)?.label ?? "—";
-
-  const update = <K extends keyof ReservationInput>(
-    key: K,
-    value: ReservationInput[K]
-  ) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => {
-      const next = { ...prev };
-      delete next[key as string];
-      return next;
-    });
+  const irA = (nuevo: number) => {
+    setPaso(nuevo);
+    document.getElementById("reserva")?.scrollIntoView({ block: "start" });
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
+  const cambiar = (campo: keyof Contacto, valor: string) => {
+    setContacto((c) => ({ ...c, [campo]: valor }));
+    setErrores((e) => ({ ...e, [campo]: undefined }));
+  };
 
-    const result = reservationSchema.safeParse(form);
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of result.error.issues) {
-        const key = issue.path[0]?.toString() ?? "form";
-        if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+  const enviar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!cotizacion) return irA(0);
+
+    const resultado = contactoSchema.safeParse(contacto);
+    if (!resultado.success) {
+      const nuevos: Partial<Record<keyof Contacto, string>> = {};
+      for (const issue of resultado.error.issues) {
+        const campo = issue.path[0] as keyof Contacto;
+        nuevos[campo] ??= issue.message;
       }
-      setErrors(fieldErrors);
-      setSubmitting(false);
+      setErrores(nuevos);
+      document.getElementById(Object.keys(nuevos)[0])?.focus();
       return;
     }
 
-    openWhatsApp(
-      buildReservationMessage(result.data, lines.length > 0 ? lines : undefined)
-    );
-    setSubmitting(false);
+    const datos: NuevaReserva = {
+      ...resultado.data,
+      entrada,
+      salida,
+      adultos,
+      ninos,
+      ninos_menores: menores,
+      seccion,
+      extras: elegidos.map((x) => ({ id: x.id, cantidad: x.cantidad })),
+    };
+
+    if (!hayBackend) {
+      openWhatsApp(ajustes.telefono_whatsapp, mensajeSolicitud(datos, cotizacion));
+      return;
+    }
+
+    setEnviando(true);
+    setErrorEnvio("");
+    try {
+      const nueva = await crearReserva(datos);
+      recordarReserva({ codigo: nueva.codigo, telefono: datos.telefono });
+      clearCart();
+      setReserva(nueva);
+      window.scrollTo({ top: 0 });
+      void enviarCorreo(nueva.token).then((r) => {
+        if (r === "enviado") setCorreoEnviado(datos.email);
+      });
+    } catch (err) {
+      setErrorEnvio(err instanceof Error ? err.message : "No pudimos apartar las fechas.");
+      void recargar();
+    } finally {
+      setEnviando(false);
+    }
   };
 
-  const today = new Date().toISOString().split("T")[0];
+  if (reserva) {
+    return (
+      <section className="section">
+        <div className="container container--narrow">
+          <ReservaEstado reserva={reserva} onUpdate={setReserva} />
+          {correoEnviado && (
+            <p className="center-note" role="status">
+              Te enviamos tu comprobante en PDF, con el código y el QR, a <strong>{correoEnviado}</strong>. Si no lo ves, revisa el correo no deseado.
+            </p>
+          )}
+          <p className="center-note">
+            Guarda tu código. Puedes volver cuando quieras desde <Link to="/mi-reserva">Mi reserva</Link>.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <>
       <PageHero
-        label="Reserva directa"
-        title="Reservar estadía"
-        subtitle="Completa el formulario y enviaremos tu solicitud por WhatsApp. Confirmamos disponibilidad y precio en pocos minutos."
+        title="Aparta tu fecha"
+        subtitle={`Pagas el ${ajustes.porcentaje_anticipo}% para guardar las fechas y el resto antes de llegar.`}
       />
 
-      <section className="section">
-        <div className="container reserve-grid">
-          <FadeIn className="reserve-form-wrap">
-            <form className="reserve-form" onSubmit={handleSubmit} noValidate>
-              <fieldset>
-                <legend>Tus datos</legend>
-                <div className="form-row">
-                  <label htmlFor="nombre">
-                    Nombre completo
-                    <input
-                      id="nombre"
-                      type="text"
-                      autoComplete="name"
-                      value={form.nombre}
-                      onChange={(e) => update("nombre", e.target.value)}
-                      className={errors.nombre ? "input--error" : ""}
-                    />
-                    {errors.nombre && (
-                      <span className="field-error">{errors.nombre}</span>
-                    )}
-                  </label>
-                  <label htmlFor="telefono">
-                    Teléfono
-                    <input
-                      id="telefono"
-                      type="tel"
-                      autoComplete="tel"
-                      value={form.telefono}
-                      onChange={(e) => update("telefono", e.target.value)}
-                      className={errors.telefono ? "input--error" : ""}
-                    />
-                    {errors.telefono && (
-                      <span className="field-error">{errors.telefono}</span>
-                    )}
-                  </label>
-                </div>
+      <section className="section section--flush-top" id="reserva">
+        <div className="container booking">
+          <div className="booking__main">
+            <ol className="stepper">
+              {PASOS.map((nombre, i) => (
+                <li key={nombre} className={i === paso ? "is-current" : i < paso ? "is-done" : ""}>
+                  <button type="button" disabled={i > paso} onClick={() => irA(i)} aria-current={i === paso ? "step" : undefined}>
+                    <span>{i < paso ? <Check size={14} strokeWidth={3} /> : i + 1}</span>
+                    {nombre}
+                  </button>
+                </li>
+              ))}
+            </ol>
 
-                <label htmlFor="email">
-                  Correo electrónico
-                  <input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={(e) => update("email", e.target.value)}
-                    className={errors.email ? "input--error" : ""}
-                  />
-                  {errors.email && (
-                    <span className="field-error">{errors.email}</span>
-                  )}
-                </label>
-              </fieldset>
-
-              <fieldset>
-                <legend>Fechas</legend>
-                <div className="form-row">
-                  <label htmlFor="checkIn">
-                    Check-in
-                    <input
-                      id="checkIn"
-                      type="date"
-                      min={today}
-                      value={form.checkIn}
-                      onChange={(e) => update("checkIn", e.target.value)}
-                      className={errors.checkIn ? "input--error" : ""}
-                    />
-                    {errors.checkIn && (
-                      <span className="field-error">{errors.checkIn}</span>
-                    )}
-                  </label>
-                  <label htmlFor="checkOut">
-                    Check-out
-                    <input
-                      id="checkOut"
-                      type="date"
-                      min={form.checkIn || today}
-                      value={form.checkOut}
-                      onChange={(e) => update("checkOut", e.target.value)}
-                      className={errors.checkOut ? "input--error" : ""}
-                    />
-                    {errors.checkOut && (
-                      <span className="field-error">{errors.checkOut}</span>
-                    )}
-                  </label>
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend>Huéspedes</legend>
-                <div className="form-row form-row--3">
-                  <label htmlFor="adultos">
-                    Adultos
-                    <input
-                      id="adultos"
-                      type="number"
-                      min={1}
-                      max={SITE.maxGuests}
-                      value={form.adultos}
-                      onChange={(e) => update("adultos", e.target.value)}
-                      className={errors.adultos ? "input--error" : ""}
-                    />
-                    {errors.adultos && (
-                      <span className="field-error">{errors.adultos}</span>
-                    )}
-                  </label>
-                  <label htmlFor="ninos">
-                    Niños (8+ años)
-                    <input
-                      id="ninos"
-                      type="number"
-                      min={0}
-                      max={SITE.maxGuests - 1}
-                      value={form.ninos}
-                      onChange={(e) => update("ninos", e.target.value)}
-                      className={errors.ninos ? "input--error" : ""}
-                    />
-                  </label>
-                  <label htmlFor="ninosBajo8">
-                    Niños (&lt; 8 años)
-                    <input
-                      id="ninosBajo8"
-                      type="number"
-                      min={0}
-                      max={SITE.maxGuests - 1}
-                      value={form.ninosBajo8}
-                      onChange={(e) => update("ninosBajo8", e.target.value)}
-                    />
-                  </label>
-                  <label htmlFor="seccion">
-                    Sección
-                    <select
-                      id="seccion"
-                      value={form.seccion}
-                      onChange={(e) =>
-                        update(
-                          "seccion",
-                          e.target.value as ReservationInput["seccion"]
-                        )
-                      }
-                    >
-                      {SECTION_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend>Mensaje (opcional)</legend>
-                <label htmlFor="mensaje">
-                  Cuéntanos cualquier detalle especial
-                  <textarea
-                    id="mensaje"
-                    rows={4}
-                    maxLength={500}
-                    value={form.mensaje ?? ""}
-                    onChange={(e) => update("mensaje", e.target.value)}
-                  />
-                </label>
-              </fieldset>
-
-              <button
-                type="submit"
-                className="btn btn--whatsapp btn--full"
-                disabled={submitting}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={paso}
+                className="panel"
+                initial={{ opacity: 0, transform: "translateX(14px)" }}
+                animate={{ opacity: 1, transform: "translateX(0px)" }}
+                exit={{ opacity: 0, transform: "translateX(-10px)", transition: { duration: 0.12 } }}
+                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
               >
-                <MessageCircle size={20} />
-                {submitting ? "Preparando..." : "Enviar reserva por WhatsApp"}
-              </button>
-
-              <p className="reserve-form__note">
-                <strong>Nota:</strong> Los niños menores de 8 años no pagan estadía.
-                Se requiere un depósito de $200.000 (reembolsable).
-              </p>
-              <p className="reserve-form__note">
-                Al enviar se abrirá WhatsApp con todos los datos prellenados. La
-                reserva se confirma una vez recibamos tu mensaje.
-              </p>
-            </form>
-          </FadeIn>
-
-          <FadeIn className="reserve-summary" delay={0.15}>
-            <h3>Resumen</h3>
-            <div className="reserve-summary__card">
-              <p className="reserve-summary__property">{SITE.name}</p>
-              <p className="reserve-summary__location">{SITE.location}</p>
-
-              <dl className="reserve-summary__list">
-                <div>
-                  <dt>Check-in</dt>
-                  <dd>{formatSummaryDate(form.checkIn)}</dd>
-                </div>
-                <div>
-                  <dt>Check-out</dt>
-                  <dd>{formatSummaryDate(form.checkOut)}</dd>
-                </div>
-                <div>
-                  <dt>Noches</dt>
-                  <dd>{nights ?? "—"}</dd>
-                </div>
-                <div>
-                  <dt>Huéspedes</dt>
-                  <dd>
-                    {form.adultos} adultos · {Number(form.ninos) + Number(form.ninosBajo8)} niños
-                  </dd>
-                </div>
-                <div>
-                  <dt>Sección</dt>
-                  <dd>{sectionLabel}</dd>
-                </div>
-              </dl>
-
-              {pricing && (
-                <div className="reserve-summary__pricing">
-                  <h4>Desglose de reserva</h4>
-                  <ul className="reserve-summary__breakdown">
-                    <li>
-                      <span>Estadía base ({nights} noches)</span>
-                      <span>{formatCOP(pricing.baseTotal)}</span>
-                    </li>
-                    {extraGuestsCount > 0 && (
-                      <li>
-                        <span>
-                          Personas extra ({extraGuestsCount} x {nights} noches)
-                        </span>
-                        <span>{formatCOP(pricing.extraTotal)}</span>
-                      </li>
+                {paso === 0 && (
+                  <>
+                    <h2>¿Cuándo quieren venir?</h2>
+                    {sinCalendario && (
+                      <p className="form-error" role="alert">
+                        No pudimos cargar las fechas ocupadas. Recarga la página o escríbenos por WhatsApp.
+                      </p>
                     )}
-                    <li>
-                      <span>Aseo obligatorio (único)</span>
-                      <span>{formatCOP(pricing.cleaningFee)}</span>
-                    </li>
-                    <li>
-                      <span>Depósito reembolsable</span>
-                      <span>{formatCOP(pricing.deposit)}</span>
-                    </li>
-                    <li className="reserve-summary__subtotal">
-                      <span>Subtotal estadía</span>
-                      <strong>{formatCOP(pricing.reservationSubtotal)}</strong>
-                    </li>
-                  </ul>
-                </div>
-              )}
+                    <Calendar
+                      meses={2}
+                      entrada={entrada}
+                      salida={salida}
+                      ocupados={ocupados}
+                      onChange={(a, b) => {
+                        setEntrada(a);
+                        setSalida(b);
+                      }}
+                    />
+                    <div className="panel__nav">
+                      <span />
+                      <button type="button" className="btn btn--primary" disabled={!n} onClick={() => irA(1)}>
+                        Continuar <ArrowRight size={17} />
+                      </button>
+                    </div>
+                  </>
+                )}
 
-              {lines.length > 0 && (
-                <div className="reserve-summary__extras">
-                  <h4>
-                    <ShoppingBag size={16} /> Extras en carrito
-                  </h4>
-                  <ul className="reserve-summary__breakdown">
-                    {lines.map((l) => (
-                      <li key={l.productId}>
-                        <span>
-                          {l.product.name} × {l.quantity}
-                        </span>
-                        <span>{formatCOP(l.product.price * l.quantity)}</span>
-                      </li>
+                {paso === 1 && (
+                  <>
+                    <h2>¿Quiénes van?</h2>
+                    <Counter label="Adultos" value={adultos} min={1} max={ajustes.max_huespedes - ninos - menores} onChange={setAdultos} />
+                    <Counter label="Niños" hint="8 años o más" value={ninos} max={ajustes.max_huespedes - adultos - menores} onChange={setNinos} />
+                    <Counter label="Menores de 8" hint="No pagan estadía" value={menores} max={ajustes.max_huespedes - adultos - ninos} onChange={setMenores} />
+                    <p className="hint">{total} de {ajustes.max_huespedes} personas</p>
+
+                    <fieldset className="choices">
+                      <legend>¿Qué parte de la casa van a usar?</legend>
+                      {SECTION_OPTIONS.map((o) => (
+                        <label key={o.value}>
+                          <input type="radio" name="seccion" value={o.value} checked={seccion === o.value} onChange={() => setSeccion(o.value)} />
+                          <span>{o.label}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+
+                    {extras.length > 0 && (
+                      <div className="addons">
+                        <h3>¿Le sumamos algo?</h3>
+                        <NotaAseo personas={total} />
+                        {extras.map((x) => {
+                          const c = quantityOf(x.id);
+                          return (
+                            <div key={x.id} className={`addon${c ? " addon--on" : ""}`}>
+                              {x.imagen && <img src={x.imagen} alt="" loading="lazy" />}
+                              <div>
+                                <strong>{x.nombre}</strong>
+                                <small>{x.descripcion}</small>
+                                <span>{formatCOP(x.precio)} {x.unidad}</span>
+                              </div>
+                              <button
+                                type="button"
+                                className={`btn btn--sm ${c ? "btn--primary" : "btn--line"}`}
+                                aria-pressed={c > 0}
+                                aria-label={c ? `Quitar ${x.nombre}` : `Agregar ${x.nombre}`}
+                                onClick={() => setQuantity(x.id, c ? 0 : 1)}
+                              >
+                                {c ? <><Check size={15} strokeWidth={3} /> Agregado</> : "Agregar"}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="panel__nav">
+                      <button type="button" className="btn btn--line" onClick={() => irA(0)}>
+                        <ArrowLeft size={17} /> Fechas
+                      </button>
+                      <button type="button" className="btn btn--primary" onClick={() => irA(2)}>
+                        Continuar <ArrowRight size={17} />
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {paso === 2 && (
+                  <form onSubmit={enviar} noValidate>
+                    <h2>¿A nombre de quién?</h2>
+                    <Campo id="nombre" label="Nombre completo" error={errores.nombre}>
+                      <input id="nombre" autoComplete="name" value={contacto.nombre} onChange={(e) => cambiar("nombre", e.target.value)} aria-invalid={Boolean(errores.nombre)} />
+                    </Campo>
+                    <div className="form-row">
+                      <Campo id="telefono" label="Celular (WhatsApp)" error={errores.telefono}>
+                        <input id="telefono" type="tel" inputMode="tel" autoComplete="tel" value={contacto.telefono} onChange={(e) => cambiar("telefono", e.target.value)} aria-invalid={Boolean(errores.telefono)} />
+                      </Campo>
+                      <Campo id="email" label="Correo" error={errores.email}>
+                        <input id="email" type="email" autoComplete="email" value={contacto.email} onChange={(e) => cambiar("email", e.target.value)} aria-invalid={Boolean(errores.email)} />
+                      </Campo>
+                    </div>
+                    <Campo id="mensaje" label="¿Algo que debamos saber? (opcional)" error={errores.mensaje}>
+                      <textarea id="mensaje" rows={3} maxLength={500} value={contacto.mensaje} onChange={(e) => cambiar("mensaje", e.target.value)} />
+                    </Campo>
+
+                    <p className="hint">
+                      El aseo normal ya está en tu total y no incluye lavar loza ni ollas. El depósito de{" "}
+                      {formatCOP(ajustes.deposito)} se devuelve 2 días después de la salida si todo está en orden.
+                    </p>
+                    {errorEnvio && <p className="form-error" role="alert">{errorEnvio}</p>}
+
+                    <div className="panel__nav">
+                      <button type="button" className="btn btn--line" onClick={() => irA(1)}>
+                        <ArrowLeft size={17} /> Huéspedes
+                      </button>
+                      <button type="submit" className={`btn ${hayBackend ? "btn--sun" : "btn--whatsapp"}`} disabled={enviando || !cotizacion}>
+                        {hayBackend ? (
+                          enviando ? "Apartando…" : "Apartar mis fechas"
+                        ) : (
+                          <><MessageCircle size={18} /> Enviar por WhatsApp</>
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <aside className="summary" aria-label="Resumen de tu reserva">
+            <img src="/images/gallery/2-piscina.jpg" alt="" />
+            <div className="summary__body">
+              <h3>Tu estadía</h3>
+              <p className="summary__dates">
+                {n ? (
+                  <>{fechaCorta(entrada)} → {fechaCorta(salida)} · {n} {n === 1 ? "noche" : "noches"}</>
+                ) : (
+                  "Elige las fechas para ver el precio"
+                )}
+              </p>
+              <p className="hint">{total} {total === 1 ? "persona" : "personas"}</p>
+
+              {cotizacion && (
+                <>
+                  <dl className="lines">
+                    <div>
+                      <dt>{cotizacion.desglose.noches} × {formatCOP(ajustes.precio_noche)}</dt>
+                      <dd>{formatCOP(cotizacion.desglose.estadia)}</dd>
+                    </div>
+                    {cotizacion.desglose.personas_extra > 0 && (
+                      <div>
+                        <dt>{cotizacion.desglose.cantidad_personas_extra} personas adicionales</dt>
+                        <dd>{formatCOP(cotizacion.desglose.personas_extra)}</dd>
+                      </div>
+                    )}
+                    <div><dt>Aseo normal (ya incluido)</dt><dd>{formatCOP(cotizacion.desglose.aseo)}</dd></div>
+                    {elegidos.map((x) => (
+                      <div key={x.id}>
+                        <dt>{x.nombre}</dt>
+                        <dd>{formatCOP(x.precio * x.cantidad)}</dd>
+                      </div>
                     ))}
-                    <li className="reserve-summary__subtotal">
-                      <span>Subtotal extras</span>
-                      <strong>{formatCOP(cartSubtotal)}</strong>
-                    </li>
-                  </ul>
-                  <Link to="/tienda" className="link-arrow">
-                    Editar en tienda
-                  </Link>
-                </div>
-              )}
-
-              {pricing && (
-                <div className="reserve-summary__total">
-                  <div className="reserve-summary__grand-total">
-                    <span>Total estimado</span>
-                    <strong>{formatCOP(pricing.grandTotal)}</strong>
+                    <div className="lines__total">
+                      <dt>Total</dt>
+                      <dd key={cotizacion.total} className="flash">{formatCOP(cotizacion.total)}</dd>
+                    </div>
+                  </dl>
+                  <div className="summary__now">
+                    <span>Pagas ahora para apartar</span>
+                    <strong key={cotizacion.anticipo} className="flash">{formatCOP(cotizacion.anticipo)}</strong>
+                    <small>
+                      Saldo {formatCOP(cotizacion.saldo)} antes de llegar, más {formatCOP(cotizacion.deposito)} de depósito reembolsable.
+                    </small>
                   </div>
-                  <p className="reserve-summary__note">
-                    <Sparkles size={14} />
-                    Sujeto a disponibilidad y confirmación.
-                  </p>
-                </div>
+                </>
               )}
             </div>
-
-            <div className="reserve-summary__call">
-              <h4>¿Prefieres llamarnos?</h4>
-              <p>Estamos disponibles todos los días.</p>
-              <a href={`tel:${SITE.phoneRaw}`} className="link-phone">
-                <Phone size={18} />
-                {SITE.phone}
-              </a>
-            </div>
-          </FadeIn>
+          </aside>
         </div>
       </section>
     </>
+  );
+}
+
+function Campo({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error && <span className="field__error" role="alert">{error}</span>}
+    </div>
   );
 }

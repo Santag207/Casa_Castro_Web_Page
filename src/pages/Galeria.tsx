@@ -1,74 +1,44 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
-import { GALLERY } from "../data/site";
+import { useCatalogo } from "../context/CatalogContext";
 import { PageHero } from "../components/PageHero";
-import { StaggerContainer, StaggerItem } from "../components/FadeIn";
+import { Lightbox } from "../components/Lightbox";
+import { Tabs } from "../components/Tabs";
 
 export function Galeria() {
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  const { fotos } = useCatalogo();
+  const [categoria, setCategoria] = useState("Todas");
+  const [abierta, setAbierta] = useState<number | null>(null);
+
+  const categorias = ["Todas", ...new Set(fotos.map((f) => f.categoria))];
+  const visibles = categoria === "Todas" ? fotos : fotos.filter((f) => f.categoria === categoria);
 
   return (
     <>
-      <PageHero
-        label="Recorrido"
-        title="Galería"
-        subtitle="Una mirada a cada rincón de Casa Castro Carrero."
-      />
+      <PageHero title="Galería" subtitle="Fotos reales de la casa. Toca una para verla en grande." />
 
-      <section className="section">
-        <StaggerContainer className="container gallery-grid">
-          {GALLERY.map((item, i) => (
-            <StaggerItem key={item.src} className="gallery-item">
-              <button
-                type="button"
-                className="gallery-item__btn"
-                onClick={() => setLightbox(i)}
-                aria-label={`Ver ${item.alt}`}
-              >
-                <img src={item.src} alt={item.alt} loading="lazy" />
-                <span className="gallery-item__label">{item.category}</span>
-              </button>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+      <section className="section section--flush-top">
+        <div className="container">
+          <Tabs
+            id="galeria"
+            label="Filtrar fotos"
+            options={categorias.map((c) => ({ id: c, label: c }))}
+            value={categoria}
+            onChange={setCategoria}
+          />
+          <ul key={categoria} className="gallery stagger">
+            {visibles.map((f, i) => (
+              <li key={f.id}>
+                <button type="button" onClick={() => setAbierta(i)} aria-label={`Ampliar: ${f.descripcion}`}>
+                  <img src={f.url} alt={f.descripcion} loading="lazy" />
+                  <span>{f.descripcion}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <AnimatePresence>
-        {lightbox !== null && (
-          <motion.div
-            className="lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightbox(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Vista ampliada"
-          >
-            <button
-              type="button"
-              className="lightbox__close"
-              onClick={() => setLightbox(null)}
-              aria-label="Cerrar"
-            >
-              <X size={24} />
-            </button>
-            <motion.img
-              key={GALLERY[lightbox].src}
-              src={GALLERY[lightbox].src}
-              alt={GALLERY[lightbox].alt}
-              className="lightbox__image"
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ duration: 0.35 }}
-              onClick={(e) => e.stopPropagation()}
-            />
-            <p className="lightbox__caption">{GALLERY[lightbox].alt}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Lightbox fotos={visibles} index={abierta} onChange={setAbierta} />
     </>
   );
 }

@@ -1,28 +1,27 @@
 import { Link } from "react-router-dom";
-import { FadeIn } from "../components/FadeIn";
-import { VirtualTour } from "../components/VirtualTour";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "../components/PageHero";
-import { IMAGES } from "../data/images";
+import { VirtualTour } from "../components/VirtualTour";
+import { Reveal } from "../components/Reveal";
 
 export function RecorridoVirtual() {
   return (
     <>
-      <PageHero
-        label="Explora la casa"
-        title="Recorrido virtual"
-        subtitle="Navega por cada espacio como si estuvieras ahí. Haz clic en los puntos para desplazarte entre zonas."
-        image={IMAGES.pageHero.recorridoVirtual}
-      />
-
-      <section className="section section--sand">
-        <FadeIn className="container">
+      <PageHero title="Recorrido virtual" subtitle="Toca los puntos amarillos o las miniaturas para moverte por la casa." />
+      <section className="section section--flush-top">
+        <div className="container">
           <VirtualTour />
-          <p className="virtual-tour-page__note">
-            Recorrido interactivo básico. Mueve el cursor para explorar la vista y
-            usa los puntos para cambiar de ambiente.{" "}
-            <Link to="/reservar">Reserva tu fecha</Link> cuando estés listo.
-          </p>
-        </FadeIn>
+        </div>
+      </section>
+      <section className="section section--tint">
+        <div className="container">
+          <Reveal className="cta">
+            <h2>¿Te imaginas ahí?</h2>
+            <Link to="/reservar" className="btn btn--sun btn--lg">
+              Ver fechas libres <ArrowRight size={20} />
+            </Link>
+          </Reveal>
+        </div>
       </section>
     </>
   );

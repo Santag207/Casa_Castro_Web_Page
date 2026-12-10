@@ -1,0 +1,144 @@
+/* Animaciones compartidas. Solo transform, opacity y clip-path. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 178 62 / 0.75);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 16px rgb(255 178 62 / 0);
+  }
+}
+
+@keyframes arch {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.3;
+    filter: blur(3px);
+  }
+}
+
+/* Entrada de cada página */
+.page-enter {
+  animation: rise 280ms var(--ease-out) backwards;
+}
+
+/* Portada: se arma una sola vez */
+.hero__place {
+  animation: rise 500ms var(--ease-out) backwards;
+}
+
+.hero__title > span {
+  animation: rise 700ms var(--ease-out) backwards;
+}
+
+.hero__title > span:nth-child(1) { animation-delay: 80ms; }
+.hero__title > span:nth-child(2) { animation-delay: 150ms; }
+.hero__title > span:nth-child(3) { animation-delay: 220ms; }
+
+.hero__lead {
+  animation: rise 600ms var(--ease-out) 320ms backwards;
+}
+
+.hero__book .bookbar__fields,
+.hero__book .bookbar__total {
+  animation: rise 600ms var(--ease-out) 420ms backwards;
+}
+
+.hero__main {
+  animation: arch 900ms var(--ease-in-out) 100ms backwards;
+}
+
+.hero__main img {
+  animation: settle 1600ms var(--ease-out) backwards;
+}
+
+.hero__side {
+  animation: rise 700ms var(--ease-out) 650ms backwards;
+}
+
+/* Al hacer scroll */
+.reveal--up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 600ms var(--ease-out) var(--delay),
+    transform 600ms var(--ease-out) var(--delay);
+}
+
+.reveal--up[data-visible] {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal--photo > * {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 800ms var(--ease-in-out) var(--delay);
+}
+
+.reveal--photo[data-visible] > * {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Listas que cambian al filtrar */
+.stagger > * {
+  animation: rise 320ms var(--ease-out) backwards;
+}
+
+.stagger > :nth-child(2) { animation-delay: 40ms; }
+.stagger > :nth-child(3) { animation-delay: 80ms; }
+.stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; }
+.stagger > :nth-child(n + 6) { animation-delay: 200ms; }
+
+/* Un precio que cambia */
+.flash {
+  animation: flash 220ms ease-out;
+}
+
+/* Menos movimiento: se mantienen los fundidos, se quita lo que se desplaza. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-name: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal--up {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal--photo > * {
+    clip-path: none;
+  }
+}

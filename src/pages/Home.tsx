@@ -1,254 +1,287 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Shield, View } from "lucide-react";
-import { motion } from "framer-motion";
-import { AMENITIES_HOME, HERO_IMAGE, SITE } from "../data/site";
-import { IMAGES } from "../data/images";
-import { FadeIn, StaggerContainer, StaggerItem } from "../components/FadeIn";
+import { ArrowRight, BedDouble, Plus, ShieldCheck, Users, Waves } from "lucide-react";
+import { AMENITIES_FULL, ROOMS, SITE } from "../data/site";
+import { useCatalogo } from "../context/CatalogContext";
 import { AmenityIcon } from "../components/AmenityIcon";
+import { BookingBar } from "../components/BookingBar";
+import { Reveal } from "../components/Reveal";
 import { VirtualTour } from "../components/VirtualTour";
-import { TourVideo } from "../components/TourVideo";
+import { formatCOP } from "../lib/pricing";
 
-const heroStagger = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
-};
-
-const heroItem = {
-  hidden: { opacity: 0, y: 28 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+const MOSAICO = [
+  { src: "/images/gallery/2-piscina.jpg", titulo: "La piscina", texto: "Con escalones, sombrilla y el asador al fondo." },
+  { src: "/images/amenities/bbq.jpg", titulo: "Comer afuera", texto: "Mesas bajo techo, a dos pasos del agua." },
+  { src: "/images/gallery/3-sala.jpg", titulo: "La sala", texto: "Aire acondicionado y televisor para la noche." },
+  { src: "/images/rooms/seccion-2.jpg", titulo: "Despertar junto al agua", texto: "El anexo abre directo a la piscina." },
+];
 
 export function Home() {
+  const { ajustes: a } = useCatalogo();
+
+  const preguntas = [
+    {
+      q: "¿Cómo aparto una fecha?",
+      r: `Eliges las fechas, dejas tus datos y quedan guardadas a tu nombre por ${a.horas_apartado} horas. Pagas el anticipo del ${a.porcentaje_anticipo}%, subes el comprobante y confirmamos tu reserva.`,
+    },
+    {
+      q: "¿Los niños pagan?",
+      r: "Los menores de 8 años no pagan estadía. Sí cuentan para la capacidad de la casa.",
+    },
+    {
+      q: "¿Qué es el depósito?",
+      r: `Son ${formatCOP(a.deposito)} que se entregan aparte y se devuelven 2 días después de la salida si todo está en orden.`,
+    },
+    {
+      q: "¿El aseo está incluido?",
+      r: `Sí. El aseo normal ya viene en el total de tu reserva: ${formatCOP(a.aseo_normal)} para grupos de hasta ${a.umbral_grupo_grande} personas y ${formatCOP(a.aseo_grupo_grande)} para grupos más grandes. Es la limpieza general de la casa y no incluye lavar loza ni ollas.`,
+    },
+    {
+      q: "¿Cuándo necesito la limpieza extra?",
+      r: "Casi nunca: es opcional. Solo sirve para el asador, cosas demasiado sucias o lo que el aseo normal no cubre.",
+    },
+    {
+      q: "¿Compartimos la casa con otras personas?",
+      r: "No. La propiedad es cerrada y la usa solo tu grupo.",
+    },
+  ];
+
   return (
     <>
       <section className="hero">
-        <motion.div
-          className="hero__bg"
-          style={{ backgroundImage: `url(${HERO_IMAGE})` }}
-          initial={{ scale: 1.12 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 14, ease: [0.22, 1, 0.36, 1] }}
-        />
-        <div className="hero__overlay" />
-        <motion.div
-          className="container hero__content"
-          variants={heroStagger}
-          initial="hidden"
-          animate="visible"
-        >
-          <motion.span className="eyebrow hero__eyebrow" variants={heroItem}>
-            Melgar · Tolima · Colombia
-          </motion.span>
-          <motion.h1 className="hero__title" variants={heroItem}>
-            Casa vacacional en Melgar con piscina privada
-          </motion.h1>
-          <motion.p className="hero__subtitle" variants={heroItem}>
-            {SITE.name} — alquiler de casa cerrada en el Tolima para hasta{" "}
-            {SITE.maxGuests} personas. Piscina, BBQ, 4 habitaciones con A/A y
-            reserva directa por WhatsApp en Melgar.
-          </motion.p>
-          <motion.div className="hero__actions" variants={heroItem}>
-            <Link to="/reservar" className="btn btn--primary">
-              Reservar estadía
-            </Link>
-            <Link to="/recorrido" className="btn btn--outline">
-              <View size={18} />
-              Recorrido virtual
-            </Link>
-            <Link to="/habitaciones" className="btn btn--ghost">
-              Ver habitaciones
-            </Link>
-          </motion.div>
-        </motion.div>
-        <motion.div
-          className="hero__scroll-hint"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.6, y: [0, 8, 0] }}
-          transition={{ delay: 1.2, y: { duration: 2, repeat: Infinity } }}
-          aria-hidden
-        >
-          <span />
-        </motion.div>
-      </section>
-
-      <section className="section section--sand">
-        <div className="container split">
-          <FadeIn className="split__text">
-            <span className="eyebrow">La casa</span>
-            <h2 className="section-title">
-              Un lugar pensado para reunir a quienes más quieres.
-            </h2>
-            <p className="section-body">
-              Dos secciones independientes, 4 habitaciones con aire acondicionado,
-              cocina completa, sala de estar y un espacio exterior con
-              piscina, BBQ y parqueadero privado. Todo cerrado y privado para que tu única
-              preocupación sea descansar.
+        <div className="container hero__grid">
+          <div className="hero__text">
+            <p className="hero__place">Melgar, Tolima</p>
+            <h1 className="hero__title">
+              <span>Una piscina</span>
+              <span>solo para</span>
+              <span><em>ustedes.</em></span>
+            </h1>
+            <p className="hero__lead">
+              Alquila {SITE.name} completa: piscina privada, BBQ y {SITE.rooms}{" "}
+              habitaciones con aire acondicionado para hasta {a.max_huespedes} personas.
             </p>
-          </FadeIn>
+          </div>
 
-          <StaggerContainer className="stats">
-            <StaggerItem className="stat">
-              <span className="stat__number">{SITE.rooms}</span>
-              <span className="stat__label">Habitaciones</span>
-            </StaggerItem>
-            <StaggerItem className="stat">
-              <span className="stat__number">{SITE.beds}</span>
-              <span className="stat__label">Camas</span>
-            </StaggerItem>
-            <StaggerItem className="stat">
-              <span className="stat__number">{SITE.maxGuests}</span>
-              <span className="stat__label">Personas</span>
-            </StaggerItem>
-          </StaggerContainer>
+          <div className="hero__photos">
+            <figure className="hero__main">
+              <img src="/images/home/hero.jpg" alt="Piscina privada frente a la casa en un día soleado" />
+            </figure>
+            <figure className="hero__side">
+              <img src="/images/amenities/bbq.jpg" alt="Comedor al aire libre junto a la piscina" />
+            </figure>
+          </div>
+
+          <div className="hero__book">
+            <BookingBar />
+          </div>
         </div>
-
-        <FadeIn className="container privacy-banner">
-          <Shield size={20} strokeWidth={1.5} />
-          <p>
-            <strong>Espacio totalmente privado para tu
-            grupo o familia.</strong>
-          </p>
-        </FadeIn>
       </section>
 
-      <section className="section section--sea-soft">
-        <FadeIn className="container section-header">
-          <span className="eyebrow">Recorrido virtual</span>
-          <h2 className="section-title">Explora la casa con un clic</h2>
-          <p className="section-body section-body--center">
-            Muévete entre la piscina, la sala, la cocina y más. Haz clic en los
-            puntos luminosos para cambiar de espacio.
-          </p>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <VirtualTour compact showExpandLink />
-        </FadeIn>
+      <section className="facts" aria-label="Datos de la casa">
+        <ul className="container facts__list">
+          <li><Users size={22} /><strong>{a.max_huespedes}</strong> personas</li>
+          <li><BedDouble size={22} /><strong>{SITE.beds}</strong> camas en {SITE.rooms} habitaciones</li>
+          <li><Waves size={22} /><strong>1</strong> piscina privada</li>
+          <li><ShieldCheck size={22} /><strong>100%</strong> cerrada y privada</li>
+        </ul>
       </section>
 
       <section className="section">
-        <FadeIn className="container section-header">
-          <span className="eyebrow">Amenidades</span>
-          <h2 className="section-title">Todo lo que necesitas, incluido.</h2>
-        </FadeIn>
-
-        <StaggerContainer className="container amenities-grid amenities-grid--compact">
-          {AMENITIES_HOME.map((a) => (
-            <StaggerItem key={a.title} className="amenity-card amenity-card--compact">
-              <span className="amenity-card__icon">
-                <AmenityIcon name={a.icon} />
-              </span>
-              <span className="amenity-card__title">{a.title}</span>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-
-        <FadeIn className="container section-cta-link section-cta-link--row">
-          <Link to="/amenidades" className="link-arrow">
-            Ver todas las amenidades <ArrowRight size={16} />
-          </Link>
-          <Link to="/tienda" className="link-arrow">
-            Tienda de extras <ArrowRight size={16} />
-          </Link>
-        </FadeIn>
-      </section>
-
-      <section className="section section--dark">
-        <div className="container feature-rows">
-          <FadeIn className="feature-row">
-            <div className="feature-row__image-wrap">
-              <img
-                src={IMAGES.home.poolFeature}
-                alt="Piscina privada y zonas verdes"
-                className="feature-row__image"
-                loading="lazy"
-              />
-            </div>
-            <div className="feature-row__text">
-              <span className="eyebrow eyebrow--light">Exterior</span>
-              <h3 className="feature-row__title">Piscina privada y zonas verdes</h3>
-              <p>
-                Disfruta el clima cálido de Melgar con tu propia piscina y áreas
-                para descansar bajo las palmeras.
-              </p>
-            </div>
-          </FadeIn>
-
-          <FadeIn className="feature-row feature-row--reverse">
-            <div className="feature-row__image-wrap">
-              <img
-                src={IMAGES.home.bbqFeature}
-                alt="Zona BBQ al aire libre"
-                className="feature-row__image"
-                loading="lazy"
-              />
-            </div>
-            <div className="feature-row__text">
-              <span className="eyebrow eyebrow--light">BBQ</span>
-              <h3 className="feature-row__title">Cenas al aire libre</h3>
-              <p>
-                Una zona de BBQ con mesa amplia, perfecta para esas noches
-                inolvidables con amigos y familia.
-              </p>
-            </div>
-          </FadeIn>
+        <div className="container">
+          <Reveal className="section-head">
+            <h2>Así se vive un fin de semana aquí</h2>
+            <Link to="/galeria" className="link-arrow">
+              Ver todas las fotos <ArrowRight size={16} />
+            </Link>
+          </Reveal>
+          <div className="mosaic">
+            {MOSAICO.map((f, i) => (
+              <Reveal key={f.src} variant="photo" delay={i * 70} className="mosaic__item">
+                <figure>
+                  <img src={f.src} alt={f.titulo} loading="lazy" />
+                  <figcaption>
+                    <strong>{f.titulo}</strong>
+                    <span>{f.texto}</span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-
-      {/* Ubicación Google Maps */}
-      <section className="section section--location">
-        <FadeIn className="container section-header">
-          <span className="eyebrow">Ubicación</span>
-          <h2 className="section-title">¿Dónde está la casa?</h2>
-          <p className="section-body section-body--center">
-            Casa Castro está ubicada en Melgar, Tolima. Consulta la ubicación exacta en el mapa:
-          </p>
-        </FadeIn>
-        <FadeIn delay={0.1} className="container">
-          <div style={{ maxWidth: 900, margin: '0 auto' }}>
-            <div style={{ width: '100%', height: '350px', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 2px 16px #0001' }}>
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3771.125827478176!2d-74.69534238077324!3d4.171814663385928!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3ed951f5b6116d%3A0xbab3cc95e9522856!2sCONDOMINIO%20COLINAS%20DE%20MARANTA%20MELGAR!5e0!3m2!1ses-419!2sco!4v1779072983707!5m2!1ses-419!2sco"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen={true}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Ubicación Casa Castro en Google Maps"
-              ></iframe>
-            </div>
-            <div style={{ textAlign: 'center', marginTop: 12 }}>
-              <a
-                href="https://maps.app.goo.gl/uJDg5qDJE2pUbNEB6"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--outline"
-              >
-                Ver en Google Maps
-              </a>
-            </div>
-          </div>
-        </FadeIn>
+      <section className="section section--water">
+        <div className="container price">
+          <Reveal>
+            <h2>Precios claros, sin sorpresas</h2>
+            <p className="lead">
+              Repartido entre {a.huespedes_base} personas, una noche sale en{" "}
+              <strong>{formatCOP(Math.round(a.precio_noche / a.huespedes_base / 100) * 100)}</strong>{" "}
+              por cabeza.
+            </p>
+            <Link to="/reservar" className="btn btn--sun">
+              Calcular mi estadía <ArrowRight size={18} />
+            </Link>
+          </Reveal>
+          <Reveal delay={90}>
+            <dl className="price__card">
+              <div className="price__main">
+                <dt>La casa completa, hasta {a.huespedes_base} personas</dt>
+                <dd>{formatCOP(a.precio_noche)}<small> / noche</small></dd>
+              </div>
+              <div>
+                <dt>Persona adicional (8 años o más)</dt>
+                <dd>{formatCOP(a.precio_persona_extra)} / noche</dd>
+              </div>
+              <div>
+                <dt>Menores de 8 años</dt>
+                <dd>No pagan</dd>
+              </div>
+              <div>
+                <dt>Aseo normal, una sola vez (incluido en tu total)</dt>
+                <dd>{formatCOP(a.aseo_normal)} – {formatCOP(a.aseo_grupo_grande)}</dd>
+              </div>
+              <div>
+                <dt>Depósito que te devolvemos</dt>
+                <dd>{formatCOP(a.deposito)}</dd>
+              </div>
+            </dl>
+          </Reveal>
+        </div>
       </section>
 
-      <TourVideo />
+      <section className="section">
+        <div className="container">
+          <Reveal className="section-head">
+            <h2>Aparta tu fecha en tres pasos</h2>
+          </Reveal>
+          <ol className="steps">
+            {[
+              { t: "Elige las fechas", d: "El calendario te muestra qué días están libres y cuánto vale tu estadía." },
+              { t: `Paga el ${a.porcentaje_anticipo}% de anticipo`, d: `Las fechas quedan guardadas ${a.horas_apartado} horas mientras haces el pago y subes el comprobante.` },
+              { t: "Recibe la confirmación", d: "Verificamos el pago y tu reserva queda en firme. La puedes consultar con tu código." },
+            ].map((p, i) => (
+              <li key={p.t}>
+                <Reveal delay={i * 80}>
+                  <span className="steps__num">{i + 1}</span>
+                  <h3>{p.t}</h3>
+                  <p>{p.d}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-      <section className="section cta-section">
-        <FadeIn className="container cta-box">
-          <span className="eyebrow">Reserva directa</span>
-          <h2 className="section-title">Asegura tu fecha hoy.</h2>
-          <p className="section-body">
-            Confirmación inmediata por WhatsApp. Sin intermediarios.
-          </p>
-          <Link to="/reservar" className="btn btn--primary">
-            Reservar ahora
+      <section className="section section--tint">
+        <div className="container">
+          <Reveal className="section-head">
+            <h2>Todo esto está incluido</h2>
+            <Link to="/amenidades" className="link-arrow">
+              Ver detalles <ArrowRight size={16} />
+            </Link>
+          </Reveal>
+          <ul className="chips-grid">
+            {AMENITIES_FULL.map((am, i) => (
+              <li key={am.title}>
+                <Reveal delay={(i % 4) * 50} className="chip-card">
+                  <AmenityIcon name={am.icon} size={24} />
+                  <span>{am.title}</span>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <Reveal className="section-head">
+            <h2>Camina por la casa antes de venir</h2>
+            <p>Toca los puntos amarillos para pasar de un espacio a otro.</p>
+          </Reveal>
+          <Reveal>
+            <VirtualTour compact />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section section--tint">
+        <div className="container">
+          <Reveal className="section-head">
+            <h2>Dónde duerme cada quien</h2>
+            <Link to="/habitaciones" className="link-arrow">
+              Ver habitaciones <ArrowRight size={16} />
+            </Link>
+          </Reveal>
+          <div className="duo">
+            {ROOMS.map((room, i) => (
+              <Reveal key={room.id} delay={i * 90}>
+                <Link to="/habitaciones" className="duo__card">
+                  <img src={room.image} alt={room.title} loading="lazy" />
+                  <div>
+                    <h3>{room.title}</h3>
+                    <p>{room.beds}</p>
+                    <span className="tag">{room.capacity}</span>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section--tint">
+        <div className="container faq-grid">
+          <Reveal>
+            <h2>Lo que casi todos preguntan</h2>
+            <p>¿Otra duda? Escríbenos por WhatsApp.</p>
+          </Reveal>
+          <div className="faq">
+            {preguntas.map((p) => (
+              <details key={p.q} name="faq">
+                <summary>
+                  {p.q} <Plus size={18} aria-hidden />
+                </summary>
+                <p>{p.r}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container location">
+          <Reveal>
+            <h2>Cómo llegar</h2>
+            <p className="lead">Condominio Colinas de Maranta, Melgar, Tolima.</p>
+            <a
+              href="https://maps.app.goo.gl/uJDg5qDJE2pUbNEB6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--primary"
+            >
+              Abrir en Google Maps
+            </a>
+          </Reveal>
+          <Reveal delay={90} className="location__map">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3771.125827478176!2d-74.69534238077324!3d4.171814663385928!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3ed951f5b6116d%3A0xbab3cc95e9522856!2sCONDOMINIO%20COLINAS%20DE%20MARANTA%20MELGAR!5e0!3m2!1ses-419!2sco!4v1779072983707!5m2!1ses-419!2sco"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Mapa de la ubicación de Casa Castro Carrero"
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section section--cta">
+        <Reveal className="container cta">
+          <h2>¿Cuál fin de semana les sirve?</h2>
+          <Link to="/reservar" className="btn btn--sun btn--lg">
+            Ver fechas libres <ArrowRight size={20} />
           </Link>
-        </FadeIn>
+        </Reveal>
       </section>
     </>
   );

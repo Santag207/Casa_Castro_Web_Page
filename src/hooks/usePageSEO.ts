@@ -18,13 +18,15 @@ export function usePageSEO() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const seo = getSEO(pathname);
+    // Las páginas con datos de huéspedes no deben salir en buscadores.
+    const privada = pathname.startsWith("/verificar") || pathname === "/mi-reserva";
+    const seo = getSEO(pathname.startsWith("/verificar") ? "/verificar" : pathname);
     const canonical = `${SITE_URL}${seo.path}`;
 
     document.title = seo.title;
     setMeta("description", seo.description);
     setMeta("keywords", seo.keywords);
-    setMeta("robots", "index, follow");
+    setMeta("robots", privada ? "noindex, nofollow" : "index, follow");
 
     setMeta("og:title", seo.title, true);
     setMeta("og:description", seo.description, true);
