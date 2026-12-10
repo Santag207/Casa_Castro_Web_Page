@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import { Login, Marco } from "../../components/Acceso";
 import { Logo } from "../../components/Logo";
+import { InstalarApp } from "../../components/InstalarApp";
 import { cerrarSesion } from "../../lib/api";
 import { useSesionSegura } from "../../hooks/useSesionSegura";
 import { supabase } from "../../lib/supabase";
@@ -54,7 +55,16 @@ export function Entrega() {
             <LogOut size={15} /> Salir
           </button>
         </header>
-        <main className="entrega__main">{qr ? <Ficha key={qr} qr={qr} /> : <Tablero />}</main>
+        <main className="entrega__main">
+          {qr ? (
+            <Ficha key={qr} qr={qr} />
+          ) : (
+            <>
+              <Tablero />
+              <InstalarApp />
+            </>
+          )}
+        </main>
       </div>
     </MotionConfig>
   );

@@ -58,9 +58,6 @@ const ROL: Record<Rol, string> = {
 
 const NUEVA = { nombre: "", correo: "", telefono: "", clave: "", rol: "trabajador" as Exclude<Rol, "dueno"> };
 
-/** Dónde entra cada quien. */
-const puerta = (rol: Rol) => (rol === "trabajador" ? "/entrega" : "/admin");
-
 export function PersonasEquipo() {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [dueno, setDueno] = useState(false);
@@ -316,7 +313,7 @@ export function PersonasEquipo() {
         {creada && (
           <div className="equipo__lista" role="status">
             <p>
-              <strong>{creada.nombre} ya puede entrar</strong> en {window.location.host}{puerta(creada.rol)} con:
+              <strong>{creada.nombre} ya puede entrar</strong> en {window.location.host}/app con:
             </p>
             <p>
               Correo: <code>{creada.correo}</code>
@@ -328,7 +325,7 @@ export function PersonasEquipo() {
               <a
                 className="btn btn--whatsapp btn--sm"
                 // La contraseña no va en el enlace: quedaría guardada en historiales.
-                href={enlaceWhatsApp(creada.telefono, `Hola ${creada.nombre}, ya tienes cuenta de Casa Castro.\n\nEntra en ${window.location.origin}${puerta(creada.rol)}\nCorreo: ${creada.correo}\n\nLa contraseña te la paso aparte.`)}
+                href={enlaceWhatsApp(creada.telefono, `Hola ${creada.nombre}, ya tienes cuenta de Casa Castro.\n\nEntra en ${window.location.origin}/app\nCorreo: ${creada.correo}\n\nLa contraseña te la paso aparte. Al final de la página puedes instalar la app en tu celular.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >

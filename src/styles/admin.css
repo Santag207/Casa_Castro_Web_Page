@@ -200,6 +200,13 @@
   justify-self: end;
 }
 
+/* En el celular: nombre y fechas a todo el ancho; abajo, el valor y el estado. */
+@media (max-width: 759px) {
+  .booking-row > span:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (min-width: 760px) {
   .booking-row {
     grid-template-columns: 1.3fr 1.3fr 1fr 160px;

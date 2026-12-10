@@ -1,0 +1,21 @@
+{
+  "id": "/app",
+  "name": "Casa Castro · Equipo",
+  "short_name": "Casa Castro",
+  "description": "Panel del dueño y entrega de la casa",
+  "lang": "es-CO",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7fbfb",
+  "theme_color": "#073f58",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Entregar la casa", "url": "/entrega" },
+    { "name": "Panel", "url": "/admin" }
+  ]
+}

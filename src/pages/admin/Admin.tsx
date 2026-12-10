@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ExternalLink, LogOut, RefreshCw, ScanLine } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import { Logo } from "../../components/Logo";
+import { InstalarApp } from "../../components/InstalarApp";
 import { Login, Marco } from "../../components/Acceso";
 import { Tabs } from "../../components/Tabs";
 import { cerrarSesion, listarReservas } from "../../lib/api";
@@ -138,6 +139,7 @@ function Panel() {
           {vista === "extras" && <ExtrasPanel />}
           {vista === "fotos" && <FotosPanel />}
           {vista === "ajustes" && <AjustesPanel />}
+          <InstalarApp />
         </main>
       </div>
     </MotionConfig>

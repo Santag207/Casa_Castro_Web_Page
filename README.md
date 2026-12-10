@@ -47,6 +47,16 @@ Se crean ahí mismo, con correo y contraseña, y pueden entrar de una.
 
 Ahí mismo se edita la lista de revisión.
 
+## La app en el celular (dueño y trabajadores)
+
+No se descarga de ninguna tienda. Abre `tu-pagina.com/app`, entra con tu cuenta y baja hasta
+**Instala la app**:
+
+- **Android:** toca **Instalar app**.
+- **iPhone:** en Safari, **Compartir → Agregar a inicio**.
+
+Los huéspedes no ven esta opción. Por seguridad, la app pide la contraseña de nuevo cuando la sesión vence.
+
 ## Recordatorios
 
 Cada mañana a las 7 se avisa de llegadas y salidas al dueño, administradores y trabajadores

@@ -1,6 +1,7 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { activarModoApp } from "./lib/instalar";
 import { Home } from "./pages/Home";
 import { Habitaciones } from "./pages/Habitaciones";
 import { Amenidades } from "./pages/Amenidades";
@@ -15,10 +16,20 @@ import { Verificar } from "./pages/Verificar";
 // El panel solo se descarga cuando el propietario entra.
 const Admin = lazy(() => import("./pages/admin/Admin").then((m) => ({ default: m.Admin })));
 const Entrega = lazy(() => import("./pages/entrega/Entrega").then((m) => ({ default: m.Entrega })));
+const InicioApp = lazy(() => import("./pages/entrega/InicioApp").then((m) => ({ default: m.InicioApp })));
+
+/** La app solo se puede instalar desde las páginas del equipo. */
+function ModoApp() {
+  const { pathname } = useLocation();
+  const delEquipo = /^\/(app|admin|entrega)(\/|$)/.test(pathname);
+  useEffect(() => (delEquipo ? activarModoApp() : undefined), [delEquipo]);
+  return null;
+}
 
 export default function App() {
   return (
     <BrowserRouter>
+      <ModoApp />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
@@ -45,6 +56,14 @@ export default function App() {
             }
           />
         ))}
+        <Route
+          path="app"
+          element={
+            <Suspense fallback={<p style={{ padding: "2rem" }}>Cargando…</p>}>
+              <InicioApp />
+            </Suspense>
+          }
+        />
         <Route
           path="admin"
           element={
