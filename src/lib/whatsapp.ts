@@ -16,6 +16,12 @@ export function normalizarTelefono(texto: string): string {
   return digitos.length === 10 && digitos.startsWith("3") ? `57${digitos}` : digitos;
 }
 
+/** 573001234567 → "+57 300 123 4567". */
+export function telefonoVisible(digitos: string): string {
+  const m = /^(\d{1,3})(\d{3})(\d{3})(\d{4})$/.exec(digitos);
+  return m ? `+${m.slice(1).join(" ")}` : `+${digitos}`;
+}
+
 export function enlaceWhatsApp(telefono: string, mensaje: string): string {
   return `https://wa.me/${telefono.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje)}`;
 }
@@ -57,7 +63,7 @@ export function mensajeSolicitud(r: NuevaReserva, c: Cotizacion): string {
     "",
     `Estadía: ${formatCOP(d.estadia)}`,
     d.personas_extra > 0 ? `Personas adicionales: ${formatCOP(d.personas_extra)}` : null,
-    `Aseo normal (incluido): ${formatCOP(d.aseo)}`,
+    `Aseo general (incluido): ${formatCOP(d.aseo)}`,
     ...d.extras.map((e) => `${e.nombre} × ${e.cantidad}: ${formatCOP(e.precio * e.cantidad)}`),
     `*Total: ${formatCOP(c.total)}*`,
     `Anticipo para apartar: ${formatCOP(c.anticipo)}`,

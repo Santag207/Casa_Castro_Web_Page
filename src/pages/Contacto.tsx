@@ -1,17 +1,17 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SITE } from "../data/site";
 import { useCatalogo } from "../context/CatalogContext";
 import { PageHero } from "../components/PageHero";
 import { Reveal } from "../components/Reveal";
-import { enlaceWhatsApp, SALUDO } from "../lib/whatsapp";
+import { enlaceWhatsApp, SALUDO, telefonoVisible } from "../lib/whatsapp";
 
 export function Contacto() {
   const { ajustes } = useCatalogo();
+  const telefono = telefonoVisible(ajustes.telefono_whatsapp);
   const canales = [
-    { icon: MessageCircle, titulo: "WhatsApp", dato: SITE.phone, href: enlaceWhatsApp(ajustes.telefono_whatsapp, SALUDO) },
-    { icon: Phone, titulo: "Llamada", dato: SITE.phone, href: `tel:+${SITE.phoneRaw}` },
-    { icon: Mail, titulo: "Correo", dato: SITE.email, href: `mailto:${SITE.email}` },
+    { icon: MessageCircle, titulo: "WhatsApp", dato: telefono, href: enlaceWhatsApp(ajustes.telefono_whatsapp, SALUDO) },
+    { icon: Phone, titulo: "Llamada", dato: telefono, href: `tel:+${ajustes.telefono_whatsapp}` },
     { icon: MapPin, titulo: "Ubicación", dato: SITE.location, href: "https://maps.app.goo.gl/uJDg5qDJE2pUbNEB6" },
   ];
 

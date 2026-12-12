@@ -477,14 +477,26 @@
 }
 
 .chip-card {
+  height: 100%;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-weight: 600;
+  transition: box-shadow 180ms ease;
+}
+
+.chip-card > a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   height: 100%;
   padding: 1rem 1.1rem;
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  font-weight: 600;
+  color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip-card:hover {
+    box-shadow: var(--shadow);
+  }
 }
 
 .chip-card svg {
@@ -996,6 +1008,219 @@
 
 .featured figcaption svg {
   color: var(--sun);
+}
+
+.featured__link {
+  display: block;
+  color: inherit;
+}
+
+.featured__link:active figure {
+  transform: scale(0.985);
+}
+
+.featured figure {
+  transition: transform 160ms var(--ease-out);
+}
+
+/* "Ver todo" al final de una tarjeta */
+.mas {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.featured figcaption .mas {
+  color: var(--sun);
+}
+
+.card .mas {
+  margin-top: auto;
+  color: var(--pool);
+}
+
+.mas svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .mas svg,
+  a:hover .mas svg,
+  .featured__link:hover .mas svg {
+    transform: translateX(4px);
+  }
+}
+
+/* Lugar sin foto todavía */
+.foto-pendiente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, rgb(10 92 125 / 0.05) 14px 28px),
+    var(--tint);
+  color: var(--pool);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.card__img.foto-pendiente {
+  aspect-ratio: 3 / 2;
+  height: auto;
+}
+
+.featured .foto-pendiente {
+  position: absolute;
+  inset: 0;
+}
+
+.card--link {
+  transition: transform 160ms var(--ease-out), border-color 200ms ease;
+}
+
+.card--link:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--link:hover {
+    border-color: var(--pool);
+  }
+}
+
+.card__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: inherit;
+}
+
+/* Página de un lugar de la casa */
+.link-arrow--back {
+  margin-bottom: 1rem;
+}
+
+.link-arrow--back svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-arrow--back:hover svg {
+    transform: translateX(-4px);
+  }
+}
+
+.espacio__grupo {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pool);
+}
+
+.espacio__titulo {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.espacio__desc {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.espacio {
+  display: grid;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .espacio:not(.espacio--sin-foto) {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 3rem;
+  }
+}
+
+.espacio__foto {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow);
+}
+
+.espacio__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.espacio__info h2,
+.espacio__sub {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.block-gap {
+  margin-top: 2.5rem;
+}
+
+.espacio__lista {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.espacio__lista li {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.espacio__lista svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--pool);
+}
+
+.espacio__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.espacio__otros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.espacio__otros a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  font-weight: 600;
+}
+
+.espacio__otros svg {
+  color: var(--pool);
 }
 
 .cards {

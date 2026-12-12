@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { Header } from "./Header";
@@ -25,7 +25,9 @@ export function Layout() {
       <Header />
       {/* Solo animación de entrada: sin salida no hay pantallas en blanco. */}
       <main id="contenido" key={pathname} className="main page-enter">
-        <Outlet />
+        <Suspense fallback={<p className="container cargando">Cargando…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <WhatsAppFloat />

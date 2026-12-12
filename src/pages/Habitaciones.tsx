@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BedDouble, Check, Snowflake, Users } from "lucide-react";
-import { ROOMS, SITE } from "../data/site";
+import { AMENITIES_FULL, ROOMS, SITE } from "../data/site";
 import { PageHero } from "../components/PageHero";
 import { Reveal } from "../components/Reveal";
+import { TarjetaEspacio } from "../components/TarjetaEspacio";
+
+const habitaciones = AMENITIES_FULL.filter((a) => a.id.startsWith("habitacion-"));
+const banos = AMENITIES_FULL.filter((a) => a.id.startsWith("bano-"));
+const camas = AMENITIES_FULL.filter((a) => a.id === "camas" || a.id === "ropa-de-cama");
 
 export function Habitaciones() {
   return (
@@ -41,6 +46,31 @@ export function Habitaciones() {
               </Reveal>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="section section--tint">
+        <div className="container">
+          <h2 className="espacio__sub">Cada habitación</h2>
+          <ul className="cards">
+            {habitaciones.map((a) => (
+              <TarjetaEspacio key={a.id} a={a} />
+            ))}
+          </ul>
+
+          <h2 className="espacio__sub block-gap">Baños</h2>
+          <ul className="cards">
+            {banos.map((a) => (
+              <TarjetaEspacio key={a.id} a={a} />
+            ))}
+          </ul>
+
+          <h2 className="espacio__sub block-gap">Camas y ropa de cama</h2>
+          <ul className="cards">
+            {camas.map((a) => (
+              <TarjetaEspacio key={a.id} a={a} />
+            ))}
+          </ul>
         </div>
       </section>
     </>

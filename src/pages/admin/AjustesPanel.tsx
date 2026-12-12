@@ -12,8 +12,8 @@ const GRUPOS: { titulo: string; campos: [CampoNumero, string][] }[] = [
     campos: [
       ["precio_noche", "Precio por noche"],
       ["precio_persona_extra", "Persona adicional, por noche"],
-      ["aseo_normal", "Aseo grupo normal"],
-      ["aseo_grupo_grande", "Aseo grupo grande"],
+      ["aseo_normal", "Aseo general"],
+      ["aseo_grupo_grande", "Aseo grupo grande (igual al general si no cambia)"],
       ["deposito", "Depósito reembolsable"],
     ],
   },

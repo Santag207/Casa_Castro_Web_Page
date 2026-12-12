@@ -16,7 +16,9 @@ const MOSAICO = [
 ];
 
 export function Home() {
-  const { ajustes: a } = useCatalogo();
+  const { ajustes: a, extras } = useCatalogo();
+  const limpieza = extras.find((e) => e.id === "limpieza-extra");
+  const igual = a.aseo_normal === a.aseo_grupo_grande;
 
   const preguntas = [
     {
@@ -33,11 +35,13 @@ export function Home() {
     },
     {
       q: "¿El aseo está incluido?",
-      r: `Sí. El aseo normal ya viene en el total de tu reserva: ${formatCOP(a.aseo_normal)} para grupos de hasta ${a.umbral_grupo_grande} personas y ${formatCOP(a.aseo_grupo_grande)} para grupos más grandes. Es la limpieza general de la casa y no incluye lavar loza ni ollas.`,
+      r: igual
+        ? `Sí. El aseo general ya viene en el total de tu reserva: ${formatCOP(a.aseo_normal)}, una sola vez. Es la limpieza general de la casa y no incluye lavar loza ni ollas.`
+        : `Sí. El aseo general ya viene en el total de tu reserva: ${formatCOP(a.aseo_normal)} para grupos de hasta ${a.umbral_grupo_grande} personas y ${formatCOP(a.aseo_grupo_grande)} para grupos más grandes. Es la limpieza general de la casa y no incluye lavar loza ni ollas.`,
     },
     {
       q: "¿Cuándo necesito la limpieza extra?",
-      r: "Casi nunca: es opcional. Solo sirve para el asador, cosas demasiado sucias o lo que el aseo normal no cubre.",
+      r: `Casi nunca: es opcional. Sirve para limpiar el asador (BBQ) o lo que quede muy sucio${limpieza ? ` y suma ${formatCOP(limpieza.precio)} al aseo general` : ""}. Si dejan todo en estado normal, no la necesitas.`,
     },
     {
       q: "¿Compartimos la casa con otras personas?",
@@ -50,10 +54,10 @@ export function Home() {
       <section className="hero">
         <div className="container hero__grid">
           <div className="hero__text">
-            <p className="hero__place">Melgar, Tolima</p>
+            <p className="hero__place">Casa en alquiler en Melgar, Tolima</p>
             <h1 className="hero__title">
-              <span>Una piscina</span>
-              <span>solo para</span>
+              <span>Una piscina</span>{" "}
+              <span>solo para</span>{" "}
               <span><em>ustedes.</em></span>
             </h1>
             <p className="hero__lead">
@@ -138,9 +142,15 @@ export function Home() {
                 <dd>No pagan</dd>
               </div>
               <div>
-                <dt>Aseo normal, una sola vez (incluido en tu total)</dt>
-                <dd>{formatCOP(a.aseo_normal)} – {formatCOP(a.aseo_grupo_grande)}</dd>
+                <dt>Aseo general, una sola vez (incluido en tu total)</dt>
+                <dd>{igual ? formatCOP(a.aseo_normal) : `${formatCOP(a.aseo_normal)} – ${formatCOP(a.aseo_grupo_grande)}`}</dd>
               </div>
+              {limpieza && (
+                <div>
+                  <dt>Limpieza del BBQ (opcional, se suma al aseo)</dt>
+                  <dd>+{formatCOP(limpieza.precio)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Depósito que te devolvemos</dt>
                 <dd>{formatCOP(a.deposito)}</dd>
@@ -182,11 +192,13 @@ export function Home() {
             </Link>
           </Reveal>
           <ul className="chips-grid">
-            {AMENITIES_FULL.map((am, i) => (
-              <li key={am.title}>
+            {AMENITIES_FULL.filter((am) => am.category !== "descanso").map((am, i) => (
+              <li key={am.id}>
                 <Reveal delay={(i % 4) * 50} className="chip-card">
-                  <AmenityIcon name={am.icon} size={24} />
-                  <span>{am.title}</span>
+                  <Link to={`/amenidades/${am.id}`} aria-label={`Ver todo sobre ${am.title}`}>
+                    <AmenityIcon name={am.icon} size={24} />
+                    <span>{am.title}</span>
+                  </Link>
                 </Reveal>
               </li>
             ))}

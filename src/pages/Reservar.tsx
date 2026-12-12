@@ -278,7 +278,7 @@ export function Reservar() {
                     </Campo>
 
                     <p className="hint">
-                      El aseo normal ya está en tu total y no incluye lavar loza ni ollas. El depósito de{" "}
+                      El aseo general ya está en tu total y no incluye lavar loza ni ollas. El depósito de{" "}
                       {formatCOP(ajustes.deposito)} se devuelve 2 días después de la salida si todo está en orden.
                     </p>
                     {errorEnvio && <p className="form-error" role="alert">{errorEnvio}</p>}
@@ -327,7 +327,7 @@ export function Reservar() {
                         <dd>{formatCOP(cotizacion.desglose.personas_extra)}</dd>
                       </div>
                     )}
-                    <div><dt>Aseo normal (ya incluido)</dt><dd>{formatCOP(cotizacion.desglose.aseo)}</dd></div>
+                    <div><dt>Aseo general (ya incluido)</dt><dd>{formatCOP(cotizacion.desglose.aseo)}</dd></div>
                     {elegidos.map((x) => (
                       <div key={x.id}>
                         <dt>{x.nombre}</dt>

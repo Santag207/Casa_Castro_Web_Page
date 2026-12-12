@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getSEO, SITE_URL } from "../data/seo";
-import { SITE } from "../data/site";
 
 function setMeta(name: string, content: string, isProperty = false) {
   const attr = isProperty ? "property" : "name";
@@ -14,37 +13,27 @@ function setMeta(name: string, content: string, isProperty = false) {
   el.setAttribute("content", content);
 }
 
+/** Al cambiar de página, actualiza lo mismo que trae el HTML publicado. */
 export function usePageSEO() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // Las páginas con datos de huéspedes no deben salir en buscadores.
-    const privada = pathname.startsWith("/verificar") || pathname === "/mi-reserva";
-    const seo = getSEO(pathname.startsWith("/verificar") ? "/verificar" : pathname);
-    const canonical = `${SITE_URL}${seo.path}`;
-
+    const seo = getSEO(pathname);
     document.title = seo.title;
     setMeta("description", seo.description);
-    setMeta("keywords", seo.keywords);
-    setMeta("robots", privada ? "noindex, nofollow" : "index, follow");
-
+    setMeta("robots", seo.indexar ? "index, follow, max-image-preview:large" : "noindex, follow");
     setMeta("og:title", seo.title, true);
     setMeta("og:description", seo.description, true);
-    setMeta("og:type", "website", true);
-    setMeta("og:url", canonical, true);
-    setMeta("og:locale", "es_CO", true);
-    setMeta("og:site_name", SITE.name, true);
+    setMeta("og:url", SITE_URL + seo.path, true);
+    setMeta("og:image", SITE_URL + seo.imagen, true);
 
-    setMeta("twitter:card", "summary_large_image");
-    setMeta("twitter:title", seo.title);
-    setMeta("twitter:description", seo.description);
-
-    let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!seo.indexar) return void link?.remove();
     if (!link) {
       link = document.createElement("link");
       link.rel = "canonical";
       document.head.appendChild(link);
     }
-    link.href = canonical;
+    link.href = SITE_URL + seo.path;
   }, [pathname]);
 }

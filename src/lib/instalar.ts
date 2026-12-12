@@ -9,15 +9,17 @@ const oyentes = new Set<() => void>();
 const cambio = () => oyentes.forEach((f) => f());
 
 // Android y los computadores lo mandan una sola vez y temprano: hay que guardarlo.
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  aviso = e as AvisoDeInstalar;
-  cambio();
-});
-window.addEventListener("appinstalled", () => {
-  aviso = null;
-  cambio();
-});
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    aviso = e as AvisoDeInstalar;
+    cambio();
+  });
+  window.addEventListener("appinstalled", () => {
+    aviso = null;
+    cambio();
+  });
+}
 
 function suscribir(f: () => void) {
   oyentes.add(f);

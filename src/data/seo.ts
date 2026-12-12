@@ -1,91 +1,96 @@
-import { SITE } from "./site";
+/* Lo que ven Google y quien comparte un enlace: título, descripción e imagen
+   de cada página. Lo usan la página (usePageSEO) y scripts/prerender.mjs. */
+import { fotoLista } from "../lib/fotos";
+import { AMENITIES_FULL, SITE } from "./site";
 
 export type SEOConfig = {
   title: string;
   description: string;
-  keywords: string;
   path: string;
+  imagen: string;
+  /** `false`: no debe aparecer en buscadores. */
+  indexar: boolean;
 };
 
-const BASE_KEYWORDS =
-  "casa vacacional Melgar, alquiler Melgar Tolima, finca con piscina Melgar, casa privada Tolima, alojamiento Carmen de Apicalá";
+export const SITE_URL = __SITIO__;
 
-export const SEO_ROUTES: Record<string, SEOConfig> = {
-  "/": {
-    title: `Casa vacacional en Melgar con piscina privada | ${SITE.name}`,
-    description:
-      "Alquila Casa Castro Carrero en Melgar, Tolima: casa vacacional cerrada con piscina, BBQ y capacidad para 17 personas. Reserva directa por WhatsApp sin intermediarios.",
-    keywords: `${BASE_KEYWORDS}, casa con piscina privada, vacaciones en familia Melgar`,
-    path: "/",
-  },
-  "/habitaciones": {
-    title: `Habitaciones y capacidad — 4 cuartos, 15 camas | ${SITE.name}`,
-    description:
-      "Conoce las 4 habitaciones con aire acondicionado: casa principal y anexo privado. Ideal para grupos y familias en Melgar, Tolima.",
-    keywords: `${BASE_KEYWORDS}, habitaciones Melgar, casa para grupos`,
-    path: "/habitaciones",
-  },
-  "/amenidades": {
-    title: `Amenidades: piscina, BBQ, WiFi y más | ${SITE.name}`,
-    description:
-      "Piscina privada, zona BBQ, cocina equipada, parqueadero privado y propiedad totalmente cerrada. Todo incluido en tu estadía en Melgar.",
-    keywords: `${BASE_KEYWORDS}, piscina privada Melgar, BBQ finca`,
-    path: "/amenidades",
-  },
-  "/recorrido": {
-    title: `Recorrido virtual 360° de la casa | ${SITE.name}`,
-    description:
-      "Explora Casa Castro Carrero en un recorrido virtual interactivo: piscina, sala, cocina, habitaciones y zona BBQ en Melgar.",
-    keywords: `${BASE_KEYWORDS}, tour virtual casa vacacional`,
-    path: "/recorrido",
-  },
-  "/galeria": {
-    title: `Galería de fotos — Casa vacacional Melgar | ${SITE.name}`,
-    description:
-      "Fotos de la piscina, interiores, cocina, jardín y zonas sociales de nuestra casa vacacional privada en el Tolima.",
-    keywords: `${BASE_KEYWORDS}, fotos finca Melgar`,
-    path: "/galeria",
-  },
-  "/tienda": {
-    title: `Extras y experiencias para tu estadía | ${SITE.name}`,
-    description:
-      "Agrega kits BBQ, check-out tardío y más a tu reserva. Carrito integrado y confirmación por WhatsApp.",
-    keywords: `${BASE_KEYWORDS}, extras alojamiento Melgar`,
-    path: "/tienda",
-  },
-  "/contacto": {
-    title: `Contacto y WhatsApp — Reservas ${SITE.name}`,
-    description:
-      "Escríbenos por WhatsApp o teléfono. Ubicación: Vía Melgar — Carmen de Apicalá, Tolima. Respuesta en minutos.",
-    keywords: `${BASE_KEYWORDS}, contacto casa vacacional Melgar`,
-    path: "/contacto",
-  },
-  "/mi-reserva": {
-    title: `Consultar mi reserva | ${SITE.name}`,
-    description:
-      "Revisa el estado de tu apartado con el código de reserva y envía tu comprobante de pago.",
-    keywords: BASE_KEYWORDS,
-    path: "/mi-reserva",
-  },
-  "/verificar": {
-    title: `Verificar reserva | ${SITE.name}`,
-    description: "Comprueba que una reserva de Casa Castro Carrero es auténtica.",
-    keywords: BASE_KEYWORDS,
-    path: "/verificar",
-  },
-  "/reservar": {
-    title: `Reservar estadía en Melgar — Formulario directo | ${SITE.name}`,
-    description:
-      "Mira las fechas libres, calcula el precio al instante y aparta la casa en Melgar con un anticipo.",
-    keywords: `${BASE_KEYWORDS}, reservar casa Melgar, booking Tolima`,
-    path: "/reservar",
-  },
-};
+const IMAGEN = "/og.jpg";
 
-export const DEFAULT_SEO = SEO_ROUTES["/"];
+const pagina = (path: string, title: string, description: string, indexar = true): SEOConfig => ({
+  title,
+  description,
+  path,
+  imagen: IMAGEN,
+  indexar,
+});
 
-export const SITE_URL = "https://casacastrocarrero.com";
+const PAGINAS: SEOConfig[] = [
+  pagina(
+    "/",
+    `Casa en Melgar con piscina privada | ${SITE.name}`,
+    "Alquila una casa completa en Melgar, Tolima, con piscina privada, BBQ y 4 habitaciones con aire acondicionado para 17 personas. Mira fechas y precios."
+  ),
+  pagina(
+    "/habitaciones",
+    `Habitaciones: 4 cuartos y 15 camas en Melgar | ${SITE.name}`,
+    "4 habitaciones con aire acondicionado, 15 camas y 4 baños, entre la casa principal y el anexo. Para grupos y familias de hasta 17 personas en Melgar."
+  ),
+  pagina(
+    "/amenidades",
+    `Piscina, BBQ, WiFi y todo lo incluido | ${SITE.name}`,
+    "Piscina privada, zona BBQ, cocina equipada, parqueadero y propiedad totalmente cerrada. Todo lo que incluye tu estadía en Melgar, Tolima."
+  ),
+  pagina(
+    "/recorrido",
+    `Recorrido virtual de la casa en Melgar | ${SITE.name}`,
+    "Camina por la casa antes de venir: piscina, sala, cocina, habitaciones y zona BBQ de Casa Castro Carrero, en Melgar."
+  ),
+  pagina(
+    "/galeria",
+    `Fotos de la casa con piscina en Melgar | ${SITE.name}`,
+    "Fotos reales de la piscina, la sala, la cocina, las habitaciones y el jardín de nuestra casa vacacional en Melgar, Tolima."
+  ),
+  pagina(
+    "/tienda",
+    `Extras para tu estadía en Melgar | ${SITE.name}`,
+    "Kit BBQ, decoración para celebraciones, check-out tardío y limpieza del asador. Agrégalos a tu reserva en Melgar."
+  ),
+  pagina(
+    "/contacto",
+    `Contacto y ubicación en Melgar, Tolima | ${SITE.name}`,
+    "Escríbenos por WhatsApp. Estamos en el Condominio Colinas de Maranta, vía Melgar a Carmen de Apicalá, Tolima."
+  ),
+  pagina(
+    "/reservar",
+    `Reservar casa en Melgar: fechas y precios | ${SITE.name}`,
+    "Mira las fechas libres, calcula el precio exacto de tu estadía y aparta la casa con piscina en Melgar con un anticipo."
+  ),
+  // Muestran datos de huéspedes: fuera de los buscadores.
+  pagina("/mi-reserva", `Consultar mi reserva | ${SITE.name}`, "Revisa tu apartado con el código de reserva.", false),
+  pagina("/verificar", `Verificar reserva | ${SITE.name}`, "Comprueba que una reserva es auténtica.", false),
+];
+
+const LUGARES: SEOConfig[] = AMENITIES_FULL.map((a) => ({
+  title: `${a.title} en Melgar | ${SITE.name}`,
+  description: `${a.desc} ${a.detalles.join(". ")}.`,
+  path: `/amenidades/${a.id}`,
+  imagen: fotoLista(a.image) ? a.image : IMAGEN,
+  // Sin foto la página dice muy poco: a Google no le sirve todavía.
+  indexar: fotoLista(a.image),
+}));
+
+const TODAS = new Map([...PAGINAS, ...LUGARES].map((p) => [p.path, p]));
+
+/** Páginas con dirección propia, para generarlas y para el sitemap. */
+export const RUTAS_PUBLICAS = [...TODAS.values()].filter(
+  (p) => p.path !== "/mi-reserva" && p.path !== "/verificar"
+);
 
 export function getSEO(pathname: string): SEOConfig {
-  return SEO_ROUTES[pathname] ?? DEFAULT_SEO;
+  const limpia = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const ruta = limpia.startsWith("/verificar/") ? "/verificar" : limpia;
+  return (
+    TODAS.get(ruta) ??
+    pagina(limpia, `Página no encontrada | ${SITE.name}`, "Esta página no existe.", false)
+  );
 }

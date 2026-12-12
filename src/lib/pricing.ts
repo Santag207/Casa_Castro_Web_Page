@@ -10,6 +10,13 @@ export function formatCOP(valor: number): string {
   return cop.format(valor);
 }
 
+/** Cuánto cuesta el aseo general: un solo valor, o el rango si cambia según el grupo. */
+export function textoAseo(a: Ajustes): string {
+  return a.aseo_normal === a.aseo_grupo_grande
+    ? formatCOP(a.aseo_normal)
+    : `${formatCOP(a.aseo_normal)} a ${formatCOP(a.aseo_grupo_grande)} según el grupo`;
+}
+
 export type Cotizacion = {
   desglose: Desglose;
   total: number;

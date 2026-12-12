@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { FOOTER_LINKS, SITE } from "../data/site";
 import { useCatalogo } from "../context/CatalogContext";
-import { enlaceWhatsApp, SALUDO } from "../lib/whatsapp";
+import { enlaceWhatsApp, SALUDO, telefonoVisible } from "../lib/whatsapp";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -36,18 +36,15 @@ export function Footer() {
             <li>{SITE.location}</li>
             <li>
               <a href={enlaceWhatsApp(ajustes.telefono_whatsapp, SALUDO)} target="_blank" rel="noopener noreferrer">
-                WhatsApp {SITE.phone}
+                WhatsApp {telefonoVisible(ajustes.telefono_whatsapp)}
               </a>
-            </li>
-            <li>
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="container footer__bottom">
-        <p>© {new Date().getFullYear()} {SITE.name}</p>
+        <p suppressHydrationWarning>© {new Date().getFullYear()} {SITE.name}</p>
         <Link to="/entrega">Entrega de la casa</Link>
         <Link to="/admin">Acceso del propietario</Link>
       </div>

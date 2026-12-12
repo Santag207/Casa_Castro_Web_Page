@@ -1,19 +1,21 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { activarModoApp } from "./lib/instalar";
 import { Home } from "./pages/Home";
 import { Habitaciones } from "./pages/Habitaciones";
 import { Amenidades } from "./pages/Amenidades";
+import { AmenidadDetalle } from "./pages/AmenidadDetalle";
 import { Galeria } from "./pages/Galeria";
 import { Contacto } from "./pages/Contacto";
-import { Reservar } from "./pages/Reservar";
-import { MiReserva } from "./pages/MiReserva";
 import { RecorridoVirtual } from "./pages/RecorridoVirtual";
 import { Tienda } from "./pages/Tienda";
-import { Verificar } from "./pages/Verificar";
+import { NoEncontrada } from "./pages/NoEncontrada";
 
-// El panel solo se descarga cuando el propietario entra.
+// Se descargan solo cuando alguien las abre.
+const Reservar = lazy(() => import("./pages/Reservar").then((m) => ({ default: m.Reservar })));
+const MiReserva = lazy(() => import("./pages/MiReserva").then((m) => ({ default: m.MiReserva })));
+const Verificar = lazy(() => import("./pages/Verificar").then((m) => ({ default: m.Verificar })));
 const Admin = lazy(() => import("./pages/admin/Admin").then((m) => ({ default: m.Admin })));
 const Entrega = lazy(() => import("./pages/entrega/Entrega").then((m) => ({ default: m.Entrega })));
 const InicioApp = lazy(() => import("./pages/entrega/InicioApp").then((m) => ({ default: m.InicioApp })));
@@ -28,13 +30,14 @@ function ModoApp() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <>
       <ModoApp />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="habitaciones" element={<Habitaciones />} />
           <Route path="amenidades" element={<Amenidades />} />
+          <Route path="amenidades/:id" element={<AmenidadDetalle />} />
           <Route path="recorrido" element={<RecorridoVirtual />} />
           <Route path="galeria" element={<Galeria />} />
           <Route path="tienda" element={<Tienda />} />
@@ -43,7 +46,7 @@ export default function App() {
           <Route path="mi-reserva" element={<MiReserva />} />
           <Route path="verificar" element={<Verificar />} />
           <Route path="verificar/:qr" element={<Verificar />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NoEncontrada />} />
         </Route>
         {["entrega", "entrega/:qr"].map((ruta) => (
           <Route
@@ -73,6 +76,6 @@ export default function App() {
           }
         />
       </Routes>
-    </BrowserRouter>
+    </>
   );
 }

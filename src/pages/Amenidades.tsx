@@ -7,6 +7,8 @@ import { PageHero } from "../components/PageHero";
 import { Reveal } from "../components/Reveal";
 import { Tabs } from "../components/Tabs";
 import { AmenityIcon } from "../components/AmenityIcon";
+import { FotoEspacio } from "../components/FotoEspacio";
+import { TarjetaEspacio } from "../components/TarjetaEspacio";
 
 const destacadas = AMENITIES_FULL.filter((a) => a.featured);
 
@@ -20,22 +22,27 @@ export function Amenidades() {
     <>
       <PageHero
         title="Amenidades"
-        subtitle="Lo que encuentras al llegar, sin pagar nada adicional."
+        subtitle="Lo que encuentras al llegar, sin pagar nada adicional. Toca cualquiera para verla completa."
         image={IMAGES.pageHero.amenidades}
       />
 
       <section className="section section--flush-top">
         <div className="container featured">
           {destacadas.map((a, i) => (
-            <Reveal key={a.title} variant="photo" delay={i * 80} className="featured__item">
-              <figure>
-                <img src={a.image} alt={a.title} loading="lazy" />
-                <figcaption>
-                  <AmenityIcon name={a.icon} size={26} />
-                  <h2>{a.title}</h2>
-                  <p>{a.desc}</p>
-                </figcaption>
-              </figure>
+            <Reveal key={a.id} variant="photo" delay={i * 80} className="featured__item">
+              <Link to={`/amenidades/${a.id}`} className="featured__link" aria-label={`Ver todo sobre ${a.title}`}>
+                <figure>
+                  <FotoEspacio src={a.image} alt={a.title} icon={a.icon} />
+                  <figcaption>
+                    <AmenityIcon name={a.icon} size={26} />
+                    <h2>{a.title}</h2>
+                    <p>{a.desc}</p>
+                    <span className="mas">
+                      Ver todo <ArrowRight size={16} aria-hidden />
+                    </span>
+                  </figcaption>
+                </figure>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -56,14 +63,7 @@ export function Amenidades() {
 
           <ul key={categoria} className="cards stagger">
             {lista.map((a) => (
-              <li key={a.title} className="card">
-                {a.image && <img src={a.image} alt="" className="card__img" loading="lazy" />}
-                <div className="card__body">
-                  <span className="card__icon"><AmenityIcon name={a.icon} /></span>
-                  <h3>{a.title}</h3>
-                  <p>{a.desc}</p>
-                </div>
-              </li>
+              <TarjetaEspacio key={a.id} a={a} />
             ))}
           </ul>
 

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -45,11 +46,22 @@ function loadStored(): CartLine[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { extras } = useCatalogo();
-  const [items, setItems] = useState<CartLine[]>(loadStored);
+  const [items, setItems] = useState<CartLine[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
+  // Lo guardado se lee después del primer dibujo, que debe ser igual al del HTML.
+  const leido = useRef(false);
+  useEffect(() => setItems(loadStored()), []);
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    if (!leido.current) {
+      leido.current = true;
+      return;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      /* modo privado: no pasa nada */
+    }
   }, [items]);
 
   const lines = useMemo(

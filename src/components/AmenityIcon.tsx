@@ -1,12 +1,17 @@
 import {
   AirVent,
+  Bath,
+  BedDouble,
   Car,
   ChefHat,
   Flame,
   Home,
+  Layers,
   Leaf,
   Sofa,
   Sun,
+  Tent,
+  Umbrella,
   UtensilsCrossed,
   Waves,
   Wifi,
@@ -15,6 +20,11 @@ import {
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
+  bed: BedDouble,
+  bath: Bath,
+  kiosk: Tent,
+  sunbed: Umbrella,
+  linens: Layers,
   pool: Waves,
   bbq: Flame,
   ac: AirVent,

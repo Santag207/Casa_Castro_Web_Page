@@ -7,8 +7,8 @@ export const AJUSTES_BASE: Ajustes = {
   huespedes_base: 12,
   precio_persona_extra: 40000,
   max_huespedes: 17,
-  aseo_normal: 70000,
-  aseo_grupo_grande: 90000,
+  aseo_normal: 80000,
+  aseo_grupo_grande: 80000,
   umbral_grupo_grande: 13,
   deposito: 200000,
   porcentaje_anticipo: 50,
@@ -43,7 +43,7 @@ export const EXTRAS_BASE: Extra[] = [
   extra("kit-bbq", "Kit BBQ premium", "Carbón, encendedor, utensilios y especias para una parrillada sin preocupaciones.", 85000, "por estadía", "gastronomia", 1, true),
   extra("decoracion", "Decoración celebración", "Globos, banner personalizado y mesa lista para cumpleaños o aniversario.", 120000, "por evento", "experiencias", 2),
   extra("checkout-tardio", "Check-out tardío", "Disfruta la piscina hasta las 6:00 p.m. el día de salida.", 50000, "por servicio", "experiencias", 3),
-  extra("limpieza-extra", "Limpieza extra", "Opcional: para el asador, cosas demasiado sucias o lo que no cubre el aseo normal.", 90000, "por servicio", "confort", 4),
+  extra("limpieza-extra", "Limpieza extra", "Opcional: limpieza del asador (BBQ) y de lo que quede muy sucio. Se suma al aseo general.", 20000, "por servicio", "confort", 4),
 ];
 
 const FOTOS: [string, string, string][] = [

@@ -70,10 +70,24 @@ Cada mañana a las 7 se avisa de llegadas y salidas al dueño, administradores y
 
 ## Publicar la página
 
-1. Súbela a Vercel o Netlify (ya incluye `vercel.json`, `_headers` y `_redirects` con las cabeceras de seguridad).
-2. En el hosting agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (los de tu `.env.local`).
-3. Entra a `/admin` → **Precios y pagos** y escribe la dirección publicada en
-   **Dirección de tu página en internet**. Sin eso, el QR del correo no abre desde un celular.
+Vercel publica sola cada cambio de `main`. En el proyecto deben estar `VITE_SUPABASE_URL` y
+`VITE_SUPABASE_ANON_KEY`. Las rutas y las cabeceras de seguridad están en `vercel.json`.
+
+En `/admin` → **Precios y pagos** escribe la dirección publicada en **Dirección de tu página en
+internet**. Sin eso, el QR del correo no abre desde un celular.
+
+## Google
+
+Al publicar, `scripts/prerender.mjs` escribe el HTML de cada página con su contenido, título y
+descripción (`src/data/seo.ts`), más `sitemap.xml` y `robots.txt`. El panel, la entrega y las
+reservas llevan `noindex`. Los espacios sin foto entran al sitemap cuando tengan la suya.
+
+1. En https://search.google.com/search-console agrega la página y verifícala.
+2. En **Sitemaps** envía `sitemap.xml`.
+3. Crea la ficha de la casa en https://business.google.com para salir en Google Maps.
+
+**Dominio propio:** conéctalo en Vercel (Settings → Domains) y vuelve a publicar: la dirección que
+ve Google cambia sola. Si agregas una página nueva, anótala en `src/data/seo.ts` y en `vercel.json`.
 
 ## Cómo funciona una reserva
 
