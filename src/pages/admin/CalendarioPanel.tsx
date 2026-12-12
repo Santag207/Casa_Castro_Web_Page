@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { Calendar } from "../../components/Calendar";
 import { Tabs } from "../../components/Tabs";
+import { CalendariosExternos } from "./CalendariosExternos";
 import { ESTADOS } from "../../data/estados";
 import { crearReservaManual, eliminarReserva } from "../../lib/api";
 import { fechaCorta, hoyISO, noches } from "../../lib/dates";
@@ -74,6 +75,7 @@ export function CalendarioPanel({ reservas, recargar }: { reservas: Reserva[]; r
   };
 
   return (
+    <>
     <div className="split">
       <form className="panel" onSubmit={guardar}>
         <h2>Ocupar fechas</h2>
@@ -141,7 +143,7 @@ export function CalendarioPanel({ reservas, recargar }: { reservas: Reserva[]; r
                   </span>
                 </div>
                 <span className={`badge badge--${ESTADOS[r.estado].tono}`}>{ESTADOS[r.estado].nombre}</span>
-                {r.estado === "bloqueo" &&
+                {r.estado === "bloqueo" && !r.calendario_id &&
                   (porBorrar === r.id ? (
                     <button type="button" className="btn btn--danger btn--sm" onClick={() => void borrar(r.id)}>
                       Confirmar
@@ -157,5 +159,7 @@ export function CalendarioPanel({ reservas, recargar }: { reservas: Reserva[]; r
         )}
       </section>
     </div>
+    <CalendariosExternos alCambiar={recargar} />
+    </>
   );
 }

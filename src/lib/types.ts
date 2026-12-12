@@ -12,6 +12,11 @@ export type Ajustes = {
   telefono_whatsapp: string;
   /** Dirección pública de la página; la usan el QR y los correos. */
   url_sitio: string;
+  /** Registro Nacional de Turismo; obligatorio para alojar en Colombia. */
+  rnt: string;
+  /** "HH:MM" en 24 horas; vacío si aún no se define. */
+  hora_entrada: string;
+  hora_salida: string;
 };
 
 export type CategoriaExtra = "experiencias" | "gastronomia" | "confort";
@@ -121,6 +126,8 @@ export type Reserva = {
   deposito_devuelto: boolean;
   comprobante_path: string | null;
   notas_admin: string;
+  /** Si las fechas vienen de Airbnb, Booking u otro calendario conectado. */
+  calendario_id: string | null;
   vence_en: string | null;
   creado_en: string;
 };

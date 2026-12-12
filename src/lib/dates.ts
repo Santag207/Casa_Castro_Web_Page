@@ -15,6 +15,12 @@ export function fromISO(iso: string): Date {
 }
 
 /** Hoy según la hora de Colombia. */
+/** "15:00" → "3:00 p. m." */
+export function horaBonita(hora: string): string {
+  const [h, m] = hora.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
+}
+
 export function hoyISO(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(
     new Date()

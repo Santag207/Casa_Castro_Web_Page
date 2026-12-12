@@ -76,6 +76,16 @@ Vercel publica sola cada cambio de `main`. En el proyecto deben estar `VITE_SUPA
 En `/admin` → **Precios y pagos** escribe la dirección publicada en **Dirección de tu página en
 internet**. Sin eso, el QR del correo no abre desde un celular.
 
+## Google, Maps y Airbnb
+
+Todo lo que hay que hacer, con la ficha de Airbnb lista para copiar, está en
+[docs/guia-google-maps-airbnb.md](docs/guia-google-maps-airbnb.md).
+
+## Calendarios de Airbnb y Booking
+
+`/admin` → **Calendario** → **Airbnb y Booking**. La función `calendario` publica un `.ics` con las
+fechas ocupadas y lee los de ellos cada 30 minutos (migraciones 0014 y 0015).
+
 ## Google
 
 Al publicar, `scripts/prerender.mjs` escribe el HTML de cada página con su contenido, título y
@@ -84,7 +94,7 @@ reservas llevan `noindex`. Los espacios sin foto entran al sitemap cuando tengan
 
 1. En https://search.google.com/search-console agrega la página y verifícala.
 2. En **Sitemaps** envía `sitemap.xml`.
-3. Crea la ficha de la casa en https://business.google.com para salir en Google Maps.
+3. No crees un Perfil de Negocio: Google no admite casas vacacionales (ver la guía).
 
 **Dominio propio:** conéctalo en Vercel (Settings → Domains) y vuelve a publicar: la dirección que
 ve Google cambia sola. Si agregas una página nueva, anótala en `src/data/seo.ts` y en `vercel.json`.

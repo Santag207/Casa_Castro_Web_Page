@@ -15,6 +15,9 @@ export const AJUSTES_BASE: Ajustes = {
   horas_apartado: 24,
   telefono_whatsapp: "15512408511",
   url_sitio: "",
+  rnt: "",
+  hora_entrada: "",
+  hora_salida: "",
 };
 
 const extra = (

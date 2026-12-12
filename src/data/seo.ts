@@ -8,6 +8,8 @@ export type SEOConfig = {
   description: string;
   path: string;
   imagen: string;
+  /** Fotos que se ven en la página (van en el sitemap). */
+  fotos: string[];
   /** `false`: no debe aparecer en buscadores. */
   indexar: boolean;
 };
@@ -16,19 +18,34 @@ export const SITE_URL = __SITIO__;
 
 const IMAGEN = "/og.jpg";
 
-const pagina = (path: string, title: string, description: string, indexar = true): SEOConfig => ({
+const pagina = (path: string, title: string, description: string, indexar = true, fotos: string[] = []): SEOConfig => ({
   title,
   description,
   path,
   imagen: IMAGEN,
+  fotos,
   indexar,
 });
+
+const CASA = [
+  "/images/home/hero.jpg",
+  "/images/gallery/1-fachada.jpg",
+  "/images/gallery/2-piscina.jpg",
+  "/images/gallery/3-sala.jpg",
+  "/images/gallery/4-cocina.jpg",
+  "/images/gallery/5-habitacion.jpg",
+  "/images/gallery/6-bbq.jpg",
+  "/images/gallery/7-jardin.jpg",
+  "/images/rooms/seccion-2.jpg",
+];
 
 const PAGINAS: SEOConfig[] = [
   pagina(
     "/",
     `Casa en Melgar con piscina privada | ${SITE.name}`,
-    "Alquila una casa completa en Melgar, Tolima, con piscina privada, BBQ y 4 habitaciones con aire acondicionado para 17 personas. Mira fechas y precios."
+    "Alquila una casa completa en Melgar, Tolima, con piscina privada, BBQ y 4 habitaciones con aire acondicionado para 17 personas. Mira fechas y precios.",
+    true,
+    CASA
   ),
   pagina(
     "/habitaciones",
@@ -48,7 +65,9 @@ const PAGINAS: SEOConfig[] = [
   pagina(
     "/galeria",
     `Fotos de la casa con piscina en Melgar | ${SITE.name}`,
-    "Fotos reales de la piscina, la sala, la cocina, las habitaciones y el jardín de nuestra casa vacacional en Melgar, Tolima."
+    "Fotos reales de la piscina, la sala, la cocina, las habitaciones y el jardín de nuestra casa vacacional en Melgar, Tolima.",
+    true,
+    CASA
   ),
   pagina(
     "/tienda",
@@ -75,6 +94,7 @@ const LUGARES: SEOConfig[] = AMENITIES_FULL.map((a) => ({
   description: `${a.desc} ${a.detalles.join(". ")}.`,
   path: `/amenidades/${a.id}`,
   imagen: fotoLista(a.image) ? a.image : IMAGEN,
+  fotos: [...new Set([a.image, ...a.fotos.map((f) => f.url)].filter(fotoLista))],
   // Sin foto la página dice muy poco: a Google no le sirve todavía.
   indexar: fotoLista(a.image),
 }));

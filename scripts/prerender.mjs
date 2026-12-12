@@ -15,6 +15,25 @@ if (!SEO.test(plantilla) || !plantilla.includes(RAIZ)) throw new Error("index.ht
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Código de Google Search Console: variable GOOGLE_SITE_VERIFICATION en Vercel.
+const verificacion = (process.env.GOOGLE_SITE_VERIFICATION || "").trim();
+if (verificacion && !/^[A-Za-z0-9_-]{20,100}$/.test(verificacion)) throw new Error("GOOGLE_SITE_VERIFICATION no parece un código válido.");
+
+// La ruta "Inicio > Amenidades > Piscina" que Google muestra en los resultados.
+const nombre = (p) => p.title.split(" | ")[0].split(":")[0];
+const migas = (p) => {
+  const partes = p.path.split("/").filter(Boolean);
+  const pasos = [["Inicio", "/"]];
+  if (partes.length === 2) pasos.push(["Amenidades", "/amenidades"]);
+  pasos.push([nombre(p).replace(/ en Melgar$/, ""), p.path]);
+  const datos = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: pasos.map(([name, ruta], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE_URL + ruta })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, "\\u003c")}</script>`;
+};
+
 const etiquetas = (p) =>
   [
     `<title>${esc(p.title)}</title>`,
@@ -25,6 +44,10 @@ const etiquetas = (p) =>
     `<meta property="og:description" content="${esc(p.description)}" />`,
     `<meta property="og:url" content="${SITE_URL}${p.path}" />`,
     `<meta property="og:image" content="${SITE_URL}${p.imagen}" />`,
+    verificacion && `<meta name="google-site-verification" content="${verificacion}" />`,
+    // La foto grande de la portada se pide de una vez: carga antes.
+    p.path === "/" && '<link rel="preload" as="image" href="/images/home/hero.jpg" fetchpriority="high" />',
+    p.path !== "/" && p.indexar && migas(p),
   ]
     .filter(Boolean)
     .join("\n    ");
@@ -52,11 +75,19 @@ writeFileSync("dist/app-shell.html", privada);
 writeFileSync("dist/404.html", privada);
 
 const indexables = RUTAS_PUBLICAS.filter((p) => p.indexar);
+const hoy = new Date().toISOString().slice(0, 10);
 writeFileSync(
   "dist/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexables.map((p) => `  <url><loc>${SITE_URL}${p.path}</loc></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${indexables
+  .map(
+    (p) =>
+      `  <url><loc>${SITE_URL}${p.path}</loc><lastmod>${hoy}</lastmod>` +
+      p.fotos.map((f) => `<image:image><image:loc>${SITE_URL}${f}</image:loc></image:image>`).join("") +
+      "</url>"
+  )
+  .join("\n")}
 </urlset>
 `
 );

@@ -7,6 +7,7 @@ import { BookingBar } from "../components/BookingBar";
 import { Reveal } from "../components/Reveal";
 import { VirtualTour } from "../components/VirtualTour";
 import { formatCOP } from "../lib/pricing";
+import { horaBonita } from "../lib/dates";
 
 const MOSAICO = [
   { src: "/images/gallery/2-piscina.jpg", titulo: "La piscina", texto: "Con escalones, sombrilla y el asador al fondo." },
@@ -43,6 +44,12 @@ export function Home() {
       q: "¿Cuándo necesito la limpieza extra?",
       r: `Casi nunca: es opcional. Sirve para limpiar el asador (BBQ) o lo que quede muy sucio${limpieza ? ` y suma ${formatCOP(limpieza.precio)} al aseo general` : ""}. Si dejan todo en estado normal, no la necesitas.`,
     },
+    ...(a.hora_entrada && a.hora_salida
+      ? [{
+          q: "¿A qué hora se llega y se sale?",
+          r: `Puedes llegar desde las ${horaBonita(a.hora_entrada)} y la salida es hasta las ${horaBonita(a.hora_salida)}`,
+        }]
+      : []),
     {
       q: "¿Compartimos la casa con otras personas?",
       r: "No. La propiedad es cerrada y la usa solo tu grupo.",

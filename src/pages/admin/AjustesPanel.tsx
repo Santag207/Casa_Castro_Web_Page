@@ -4,7 +4,7 @@ import { guardarAjustes, guardarDatosPago, leerDatosPago } from "../../lib/api";
 import { normalizarTelefono } from "../../lib/whatsapp";
 import type { Ajustes } from "../../lib/types";
 
-type CampoNumero = Exclude<keyof Ajustes, "telefono_whatsapp" | "url_sitio">;
+type CampoNumero = Exclude<keyof Ajustes, "telefono_whatsapp" | "url_sitio" | "rnt" | "hora_entrada" | "hora_salida">;
 
 const GRUPOS: { titulo: string; campos: [CampoNumero, string][] }[] = [
   {
@@ -157,6 +157,41 @@ export function AjustesPanel() {
             }}
           />
           <span className="hint">La usan el código QR y los correos. Escríbela cuando publiques la página.</span>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Datos de la casa</h2>
+        <p className="hint">Los piden Airbnb, Booking y la ley colombiana. Salen en la página cuando los escribas.</p>
+        <div className="field">
+          <label htmlFor="rnt">Registro Nacional de Turismo (RNT)</label>
+          <input
+            id="rnt"
+            inputMode="numeric"
+            maxLength={12}
+            value={form.rnt}
+            onChange={(e) => {
+              setForm({ ...form, rnt: e.target.value.replace(/\D/g, "") });
+              setEstado("");
+            }}
+          />
+          <span className="hint">Se tramita gratis en la Cámara de Comercio. Sin él no se puede alojar turistas.</span>
+        </div>
+        <div className="form-row">
+          {([["hora_entrada", "Hora de llegada (desde)"], ["hora_salida", "Hora de salida (hasta)"]] as const).map(([campo, label]) => (
+            <div key={campo} className="field">
+              <label htmlFor={campo}>{label}</label>
+              <input
+                id={campo}
+                type="time"
+                value={form[campo]}
+                onChange={(e) => {
+                  setForm({ ...form, [campo]: e.target.value.slice(0, 5) });
+                  setEstado("");
+                }}
+              />
+            </div>
+          ))}
         </div>
       </section>
 

@@ -45,6 +45,7 @@ export function Footer() {
 
       <div className="container footer__bottom">
         <p suppressHydrationWarning>© {new Date().getFullYear()} {SITE.name}</p>
+        {ajustes.rnt && <p>RNT {ajustes.rnt}</p>}
         <Link to="/entrega">Entrega de la casa</Link>
         <Link to="/admin">Acceso del propietario</Link>
       </div>
